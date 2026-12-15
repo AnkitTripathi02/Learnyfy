@@ -9,6 +9,7 @@ import {
   FaFileInvoice,
   FaSearch,
   FaTrophy,
+  FaHeart,
 } from "react-icons/fa";
 
 import { useNavigate, useLocation } from "react-router-dom";
@@ -172,6 +173,11 @@ const Sidebar = ({
               icon: <FaChartLine />,
               title: t("navigation.progress"),
               path: "/dashboard/progress",
+            },
+            {
+              icon: <FaHeart />,
+              title: "Wishlist",
+              path: "/dashboard/wishlist",
             },
             {
               icon: <FaTrophy />,

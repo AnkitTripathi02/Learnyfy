@@ -12,6 +12,7 @@ from models.course_model import Course
 from models.module_model import Module
 from models.lesson_model import Lesson
 from models.lesson_progress_model import LessonProgress
+from models.assessment_model import Quiz, QuizAttempt
 
 router = APIRouter(
     prefix="/certificate",
@@ -103,6 +104,31 @@ def get_certificate(
             status_code=400,
             detail="Complete 100% course to unlock certificate."
         )
+
+    published_quizzes = (
+        db.query(Quiz.id)
+        .filter(
+            Quiz.course_id == course_id,
+            Quiz.is_published == True,
+        )
+        .all()
+    )
+    if published_quizzes:
+        quiz_ids = [quiz_id for (quiz_id,) in published_quizzes]
+        passed_quiz_count = (
+            db.query(func.count(QuizAttempt.id))
+            .filter(
+                QuizAttempt.quiz_id.in_(quiz_ids),
+                QuizAttempt.user_id == user_id,
+                QuizAttempt.is_passed == True,
+            )
+            .scalar()
+        )
+        if not passed_quiz_count:
+            raise HTTPException(
+                status_code=400,
+                detail="Pass the course quiz to unlock your certificate.",
+            )
 
     # ==========================
     # Response

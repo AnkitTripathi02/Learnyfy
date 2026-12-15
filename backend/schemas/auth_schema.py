@@ -18,6 +18,24 @@ class GoogleLoginRequest(BaseModel):
     access_token: str = Field(..., min_length=1)
 
 
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(..., min_length=20)
+    password: str = Field(..., min_length=8, max_length=20)
+
+
+class VerifyEmailRequest(BaseModel):
+    token: str = Field(..., min_length=20)
+
+
+class VerifyOtpRequest(BaseModel):
+    email: EmailStr
+    otp: str = Field(..., min_length=6, max_length=6, pattern=r"^\d{6}$")
+
+
 class UserResponse(BaseModel):
     id: UUID
     full_name: str

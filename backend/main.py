@@ -14,6 +14,13 @@ from models.enrollment_model import Enrollment
 from models.lesson_progress_model import LessonProgress
 from models.payment_model import Payment
 from models.notification_model import UserNotification
+from models.password_reset_model import PasswordResetToken
+from models.course_review_model import CourseReview
+from models.wishlist_model import Wishlist
+from models.assessment_model import Quiz, QuizQuestion, QuizAttempt
+from models.email_verification_model import EmailVerificationToken
+from models.email_otp_model import EmailOtp
+from models.pending_signup_model import PendingSignup
 from routes.user_route import router as user_router
 
 # Routes
@@ -30,6 +37,7 @@ from routes.certificate_route import router as certificate_router
 from routes.payment_route import router as payment_router
 from routes.analytics_route import router as analytics_router
 from routes.notification_route import router as notification_router
+from routes.phase_one_route import router as phase_one_router
 
 from middlewares.logging import log_requests
 from utils.exceptions import AppException
@@ -163,4 +171,9 @@ app.include_router(
     notification_router,
     prefix="/api/notifications",
     tags=["Notifications"],
+)
+
+app.include_router(
+    phase_one_router,
+    prefix="/api",
 )

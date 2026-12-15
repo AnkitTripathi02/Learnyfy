@@ -7,7 +7,7 @@ import {
   FaLock,
 } from "react-icons/fa";
 import Swal from "sweetalert2";
-import { login } from "../../api/authApi";
+import { forgotPassword, login, sendSignupOtp, verifySignupOtp } from "../../api/authApi";
 import GoogleAuthButton from "./GoogleAuthButton";
 
 interface LoginFormProps {
@@ -21,6 +21,54 @@ const LoginForm = ({ onSignup }: LoginFormProps) => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(Boolean(localStorage.getItem("rememberEmail")));
   const [loading, setLoading] = useState(false);
+
+  const handleForgotPassword = async () => {
+    const result = await Swal.fire({
+      title: "Reset your password",
+      input: "email",
+      inputLabel: "Email address",
+      inputValue: email,
+      inputPlaceholder: "Enter your email",
+      showCancelButton: true,
+      confirmButtonText: "Send reset link",
+      confirmButtonColor: "#8b5cf6",
+      cancelButtonColor: "#374151",
+      background: "#161122",
+      color: "#ffffff",
+      inputAttributes: { autocomplete: "email" },
+    });
+
+    if (!result.isConfirmed || !result.value) return;
+
+    try {
+      const response = await forgotPassword(result.value);
+      const payload = response?.data ?? response;
+      const resetToken = payload?.reset_token;
+      await Swal.fire({
+        icon: "success",
+        title: "Reset request sent",
+        text: resetToken
+          ? "SMTP is not configured. Use this local development reset link."
+          : "Check your email for reset instructions.",
+        input: resetToken ? "text" : undefined,
+        inputValue: resetToken
+          ? `${window.location.origin}/reset-password?token=${resetToken}`
+          : undefined,
+        background: "#161122",
+        color: "#ffffff",
+        confirmButtonColor: "#8b5cf6",
+      });
+    } catch (error: any) {
+      await Swal.fire({
+        icon: "error",
+        title: "Unable to send reset",
+        text: error?.response?.data?.message || "Please try again.",
+        background: "#161122",
+        color: "#ffffff",
+        confirmButtonColor: "#ef4444",
+      });
+    }
+  };
 
   useEffect(() => {
     if (rememberMe) {
@@ -124,6 +172,68 @@ const LoginForm = ({ onSignup }: LoginFormProps) => {
         error?.message ||
         "Invalid email or password.";
 
+      if (error?.response?.status === 403) {
+        const resendResult = await Swal.fire({
+          icon: "warning",
+          title: "Email verification required",
+          text: "Send a new OTP to your email?",
+          showCancelButton: true,
+          confirmButtonText: "Send OTP",
+          cancelButtonText: "Cancel",
+          confirmButtonColor: "#8b5cf6",
+          background: "#161122",
+          color: "#ffffff",
+        });
+
+        if (resendResult.isConfirmed) {
+          try {
+            await sendSignupOtp(email);
+            const otpResult = await Swal.fire({
+              title: "Enter verification OTP",
+              input: "text",
+              inputPlaceholder: "6-digit OTP",
+              inputAttributes: {
+                inputmode: "numeric",
+                maxlength: "6",
+                pattern: "[0-9]{6}",
+                autocomplete: "one-time-code",
+              },
+              showCancelButton: true,
+              confirmButtonText: "Verify",
+              confirmButtonColor: "#8b5cf6",
+              background: "#161122",
+              color: "#ffffff",
+              preConfirm: (otp) => {
+                if (!/^\d{6}$/.test(otp || "")) {
+                  Swal.showValidationMessage("Enter a valid 6-digit OTP.");
+                  return false;
+                }
+                return otp;
+              },
+            });
+            if (otpResult.isConfirmed) {
+              await verifySignupOtp(email, otpResult.value);
+              await Swal.fire({
+                icon: "success",
+                title: "Email verified",
+                text: "Now login again.",
+                background: "#161122",
+                color: "#ffffff",
+                confirmButtonColor: "#8b5cf6",
+              });
+            }
+          } catch (otpError: any) {
+            await Swal.fire({
+              icon: "error",
+              title: "Verification failed",
+              text: otpError?.response?.data?.message || "Could not verify the OTP.",
+              background: "#161122",
+              color: "#ffffff",
+              confirmButtonColor: "#ef4444",
+            });
+          }
+        }
+      } else {
       await Swal.fire({
         icon: "error",
         title: "Login failed",
@@ -136,6 +246,7 @@ const LoginForm = ({ onSignup }: LoginFormProps) => {
           confirmButton: "rounded-xl px-6 py-3",
         },
       });
+      }
     } finally {
       setLoading(false);
     }
@@ -193,7 +304,7 @@ const LoginForm = ({ onSignup }: LoginFormProps) => {
             Remember me
           </label>
 
-          <button type="button" className="text-purple-300 transition hover:text-purple-200">
+          <button type="button" onClick={handleForgotPassword} className="text-purple-300 transition hover:text-purple-200">
             Forgot password?
           </button>
         </div>

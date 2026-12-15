@@ -10,6 +10,15 @@ import Navbar from "../components/home/Navbar";
 import Footer from "../components/home/Footer";
 import Swal from "sweetalert2";
 import { createPaymentOrder, verifyPayment } from "../api/paymentApi";
+import {
+    addToWishlist,
+    getCourseQuizzes,
+    getCourseReviews,
+    removeFromWishlist,
+    saveCourseReview,
+    createQuiz,
+    createQuizQuestion,
+} from "../api/phaseOneApi";
 
 import {
     getModules,
@@ -47,6 +56,9 @@ const CourseDetails = () => {
         useState<string>("");
 
     const [lessons, setLessons] = useState<Record<string, any[]>>({});
+    const [reviews, setReviews] = useState<any>({ average_rating: 0, count: 0, reviews: [] });
+    const [quizzes, setQuizzes] = useState<any[]>([]);
+    const [wishlisted, setWishlisted] = useState(false);
 
     // =========================================================
     // ACCORDION STATE
@@ -73,6 +85,12 @@ const CourseDetails = () => {
             const response = await getCourseById(id);
 
             setCourse(response);
+            const [reviewData, quizData] = await Promise.all([
+                getCourseReviews(id).catch(() => ({ average_rating: 0, count: 0, reviews: [] })),
+                getCourseQuizzes(id).catch(() => []),
+            ]);
+            setReviews(reviewData);
+            setQuizzes(quizData);
         } catch (error) {
             console.error("Course fetch error:", error);
         } finally {
@@ -194,6 +212,128 @@ const CourseDetails = () => {
                 background: "#161122",
                 color: "#ffffff",
                 confirmButtonColor: "#6366f1",
+            });
+        }
+    };
+
+    const handleAddReview = async () => {
+        if (!id) return;
+        if (!localStorage.getItem("token") && !localStorage.getItem("access_token")) {
+            navigate("/login");
+            return;
+        }
+        const result = await Swal.fire({
+            title: "Write a course review",
+            html: `
+                <select id="review-rating" class="swal2-input" style="height:44px">
+                    <option value="5">5 - Excellent</option>
+                    <option value="4">4 - Very good</option>
+                    <option value="3">3 - Good</option>
+                    <option value="2">2 - Fair</option>
+                    <option value="1">1 - Poor</option>
+                </select>
+                <textarea id="review-comment" class="swal2-textarea" placeholder="Share your experience"></textarea>
+            `,
+            showCancelButton: true,
+            confirmButtonText: "Submit review",
+            confirmButtonColor: "#8b5cf6",
+            background: "#161122",
+            color: "#ffffff",
+            preConfirm: () => ({
+                rating: Number((document.getElementById("review-rating") as HTMLSelectElement).value),
+                comment: (document.getElementById("review-comment") as HTMLTextAreaElement).value,
+            }),
+        });
+        if (!result.isConfirmed) return;
+        try {
+            await saveCourseReview(id, result.value);
+            const updated = await getCourseReviews(id);
+            setReviews(updated);
+            Swal.fire({ icon: "success", title: "Review submitted", background: "#161122", color: "#fff" });
+        } catch (error: any) {
+            Swal.fire({ icon: "error", title: "Unable to save review", text: error?.response?.data?.detail || "Please try again.", background: "#161122", color: "#fff" });
+        }
+    };
+
+    const handleCreateQuiz = async () => {
+        if (!id) return;
+        const titleResult = await Swal.fire({
+            title: "Create course quiz",
+            input: "text",
+            inputLabel: "Quiz title",
+            inputPlaceholder: "Final assessment",
+            inputValue: "Final Assessment",
+            showCancelButton: true,
+            confirmButtonText: "Create",
+            confirmButtonColor: "#8b5cf6",
+            background: "#161122",
+            color: "#ffffff",
+        });
+        if (!titleResult.isConfirmed || !titleResult.value) return;
+        try {
+            const quiz = await createQuiz(id, {
+                title: titleResult.value,
+                description: "Complete this assessment to earn your certificate.",
+                passing_score: 70,
+            });
+            const questionResult = await Swal.fire({
+                title: "Add first question",
+                html: `
+                    <input id="q-text" class="swal2-input" placeholder="Question">
+                    <input id="q-a" class="swal2-input" placeholder="Option A">
+                    <input id="q-b" class="swal2-input" placeholder="Option B">
+                    <input id="q-c" class="swal2-input" placeholder="Option C">
+                    <input id="q-d" class="swal2-input" placeholder="Option D">
+                    <select id="q-correct" class="swal2-input" style="height:44px">
+                        <option value="A">Correct: A</option><option value="B">Correct: B</option>
+                        <option value="C">Correct: C</option><option value="D">Correct: D</option>
+                    </select>
+                `,
+                showCancelButton: false,
+                confirmButtonText: "Add question",
+                confirmButtonColor: "#8b5cf6",
+                background: "#161122",
+                color: "#ffffff",
+                preConfirm: () => ({
+                    question: (document.getElementById("q-text") as HTMLInputElement).value,
+                    option_a: (document.getElementById("q-a") as HTMLInputElement).value,
+                    option_b: (document.getElementById("q-b") as HTMLInputElement).value,
+                    option_c: (document.getElementById("q-c") as HTMLInputElement).value,
+                    option_d: (document.getElementById("q-d") as HTMLInputElement).value,
+                    correct_option: (document.getElementById("q-correct") as HTMLSelectElement).value,
+                }),
+            });
+            if (questionResult.isConfirmed) {
+                await createQuizQuestion(quiz.id, questionResult.value);
+            }
+            setQuizzes(await getCourseQuizzes(id));
+            Swal.fire({ icon: "success", title: "Quiz created", background: "#161122", color: "#fff" });
+        } catch (error: any) {
+            Swal.fire({ icon: "error", title: "Unable to create quiz", text: error?.response?.data?.detail || "Please try again.", background: "#161122", color: "#fff" });
+        }
+    };
+
+    const toggleWishlist = async () => {
+        if (!id) return;
+        if (!localStorage.getItem("token") && !localStorage.getItem("access_token")) {
+            navigate("/login");
+            return;
+        }
+        try {
+            if (wishlisted) {
+                await removeFromWishlist(id);
+                setWishlisted(false);
+            } else {
+                await addToWishlist(id);
+                setWishlisted(true);
+            }
+        } catch (error: any) {
+            Swal.fire({
+                icon: "error",
+                title: "Unable to update wishlist",
+                text: error?.response?.data?.detail || "Please try again.",
+                background: "#161122",
+                color: "#ffffff",
             });
         }
     };
@@ -360,12 +500,19 @@ const CourseDetails = () => {
 
                             {/* Rating */}
                             <div className="mt-4 flex items-center gap-2 text-yellow-400">
-                                ⭐⭐⭐⭐⭐
-
+                                {"★".repeat(Math.round(reviews.average_rating))}
+                                <span className="text-gray-500">{"☆".repeat(5 - Math.round(reviews.average_rating))}</span>
                                 <span className="text-gray-300">
-                                    4.8 (120 Reviews)
+                                    {reviews.average_rating || "New"} ({reviews.count} Reviews)
                                 </span>
                             </div>
+                            <button
+                                type="button"
+                                onClick={toggleWishlist}
+                                className={`mt-4 w-fit rounded-xl border px-4 py-2 text-sm font-semibold transition ${wishlisted ? "border-pink-400 bg-pink-500/15 text-pink-300" : "border-white/10 bg-white/5 text-gray-300 hover:border-pink-400"}`}
+                            >
+                                {wishlisted ? "♥ Saved to wishlist" : "♡ Add to wishlist"}
+                            </button>
 
                             {/* Description */}
                             <p
@@ -758,6 +905,53 @@ const CourseDetails = () => {
                             )}
                         </div>
                     </div>
+                </div>
+
+                {(quizzes.length > 0 || isAdmin) && (
+                    <div className="mt-8 rounded-2xl border border-purple-500/20 bg-[#161122] p-6">
+                        <div className="flex items-center justify-between">
+                            <h2 className="text-2xl font-bold">Course assessment</h2>
+                            {isAdmin && <button onClick={handleCreateQuiz} className="rounded-lg bg-purple-600 px-4 py-2 font-semibold">+ Create quiz</button>}
+                        </div>
+                        <p className="mt-2 text-sm text-gray-400">Pass the quiz to unlock your course certificate.</p>
+                        <div className="mt-5 space-y-3">
+                            {quizzes.map((quiz) => (
+                                <button
+                                    key={quiz.id}
+                                    onClick={() => navigate(`/quiz/${quiz.id}`)}
+                                    className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-5 py-4 text-left transition hover:border-purple-500"
+                                >
+                                    <span>
+                                        <span className="block font-semibold">{quiz.title}</span>
+                                        <span className="mt-1 block text-sm text-gray-400">Passing score: {quiz.passing_score}%</span>
+                                    </span>
+                                    <span className="rounded-lg bg-purple-600 px-3 py-2 text-sm font-semibold">Start quiz</span>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                <div className="mt-8 rounded-2xl border border-[#2c2545] bg-[#161122] p-8">
+                    <div className="flex items-center justify-between">
+                        <h2 className="text-2xl font-bold">Reviews</h2>
+                        <button onClick={handleAddReview} className="rounded-lg bg-yellow-500 px-4 py-2 font-semibold text-black">Write review</button>
+                    </div>
+                    {reviews.reviews.length === 0 ? (
+                        <p className="mt-5 text-gray-400">No reviews yet. Be the first to review this course.</p>
+                    ) : (
+                        <div className="mt-5 grid gap-4 md:grid-cols-2">
+                            {reviews.reviews.slice(0, 4).map((review: any) => (
+                                <article key={review.id} className="rounded-xl border border-white/10 p-4">
+                                    <div className="flex justify-between">
+                                        <strong>{review.student_name}</strong>
+                                        <span className="text-yellow-400">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span>
+                                    </div>
+                                    {review.comment && <p className="mt-3 text-sm text-gray-400">{review.comment}</p>}
+                                </article>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
                 {/* =========================================================

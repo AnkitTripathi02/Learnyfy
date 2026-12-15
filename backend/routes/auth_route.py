@@ -2,9 +2,28 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from database import get_db
-from schemas.auth_schema import UserSignup, UserLogin, GoogleLoginRequest
-from services.auth_service import signup_user, login_user, google_login_user
+from schemas.auth_schema import (
+    UserSignup,
+    UserLogin,
+    GoogleLoginRequest,
+    ForgotPasswordRequest,
+    ResetPasswordRequest,
+    VerifyEmailRequest,
+    VerifyOtpRequest,
+)
+from services.auth_service import (
+    signup_user,
+    login_user,
+    google_login_user,
+    request_password_reset,
+    reset_password,
+    request_email_verification,
+    verify_email,
+    send_signup_otp,
+    verify_signup_otp,
+)
 from utils.response import success_response
+from config import SMTP_HOST
 
 router = APIRouter()
 
@@ -13,16 +32,15 @@ def signup(
     user: UserSignup,
     db: Session = Depends(get_db),
 ):
-    new_user = signup_user(db, user)
+    pending_signup = signup_user(db, user)
 
     return success_response(
-        message="User registered successfully.",
+        message="Verification OTP sent. Complete email verification to create your account.",
         status_code=status.HTTP_201_CREATED,
         data={
-            "id": str(new_user.id),
-            "full_name": new_user.full_name,
-            "email": new_user.email,
-            "role": new_user.role,
+            "email": pending_signup["email"],
+            "otp_sent": pending_signup["otp_sent"],
+            "account_created": False,
         },
     )
 
@@ -55,3 +73,61 @@ def google_login(
         message="Google login successful.",
         data=result,
     )
+
+
+@router.post("/forgot-password")
+def forgot_password(request: ForgotPasswordRequest, db: Session = Depends(get_db)):
+    raw_token = request_password_reset(db, request.email)
+    data = None
+    if raw_token:
+        data = {"reset_token": raw_token} if not SMTP_HOST else None
+    return success_response(
+        message="If an account exists for this email, password reset instructions have been sent.",
+        data=data,
+    )
+
+
+@router.post("/reset-password")
+def reset_password_endpoint(request: ResetPasswordRequest, db: Session = Depends(get_db)):
+    reset_password(db, request.token, request.password)
+    return success_response(message="Password reset successfully.")
+
+
+@router.post("/request-email-verification")
+def request_email_verification_endpoint(
+    request: ForgotPasswordRequest,
+    db: Session = Depends(get_db),
+):
+    raw_token = request_email_verification(db, request.email)
+    data = None if SMTP_HOST else ({"verification_token": raw_token} if raw_token else None)
+    return success_response(
+        message="If verification is required, instructions have been sent.",
+        data=data,
+    )
+
+
+@router.post("/verify-email")
+def verify_email_endpoint(
+    request: VerifyEmailRequest,
+    db: Session = Depends(get_db),
+):
+    verify_email(db, request.token)
+    return success_response(message="Email verified successfully.")
+
+
+@router.post("/send-signup-otp")
+def send_signup_otp_endpoint(
+    request: ForgotPasswordRequest,
+    db: Session = Depends(get_db),
+):
+    send_signup_otp(db, request.email)
+    return success_response(message="A 6-digit OTP has been sent to your email.")
+
+
+@router.post("/verify-signup-otp")
+def verify_signup_otp_endpoint(
+    request: VerifyOtpRequest,
+    db: Session = Depends(get_db),
+):
+    verify_signup_otp(db, request.email, request.otp)
+    return success_response(message="Email verified successfully.")

@@ -30,6 +30,10 @@ const GoogleOAuthProvider = lazy(async () => {
   const { GoogleOAuthProvider: Provider } = await import("@react-oauth/google");
   return { default: Provider };
 });
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const Quiz = lazy(() => import("./pages/Quiz"));
+const Wishlist = lazy(() => import("./pages/Wishlist"));
+const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
 
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
@@ -67,6 +71,8 @@ function App() {
   <Route path="/" element={<Home />} />
   <Route path="/login" element={<AuthPage />} />
   <Route path="/signup" element={<AuthPage />} />
+  <Route path="/reset-password" element={<ResetPassword />} />
+  <Route path="/verify-email" element={<VerifyEmail />} />
 
   <Route path="/courses" element={<Courses />} />
   <Route path="/courses/:id" element={<CourseDetails />} />
@@ -107,6 +113,10 @@ function App() {
     <Route
       path="certificates"
       element={<Certificates />}
+    />
+    <Route
+      path="wishlist"
+      element={<Wishlist />}
     />
 
     <Route
@@ -189,6 +199,14 @@ function App() {
   element={
     <ProtectedRoute>
       <Profile />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/quiz/:quizId"
+  element={
+    <ProtectedRoute allowedRoles={["student"]}>
+      <Quiz />
     </ProtectedRoute>
   }
 />

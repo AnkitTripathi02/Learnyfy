@@ -21,3 +21,33 @@ export const loginWithGoogle = async (accessToken: string) => {
   const response = await axiosInstance.post("/auth/google", { access_token: accessToken });
   return response.data;
 };
+
+export const forgotPassword = async (email: string) => {
+  const response = await axiosInstance.post("/auth/forgot-password", { email });
+  return response.data;
+};
+
+export const resetPassword = async (token: string, password: string) => {
+  const response = await axiosInstance.post("/auth/reset-password", { token, password });
+  return response.data;
+};
+
+export const requestEmailVerification = async (email: string) => {
+  const response = await axiosInstance.post("/auth/request-email-verification", { email });
+  return response.data;
+};
+
+export const verifyEmail = async (token: string) => {
+  const response = await axiosInstance.post("/auth/verify-email", { token });
+  return response.data;
+};
+
+export const sendSignupOtp = async (email: string) => {
+  const response = await axiosInstance.post("/auth/send-signup-otp", { email });
+  return response.data;
+};
+
+export const verifySignupOtp = async (email: string, otp: string) => {
+  const response = await axiosInstance.post("/auth/verify-signup-otp", { email, otp });
+  return response.data;
+};

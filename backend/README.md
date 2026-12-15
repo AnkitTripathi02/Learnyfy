@@ -9,7 +9,7 @@ The frontend obtains a Google OAuth access token and sends it to `POST /api/auth
 
 ## User roles
 
-Password and Google signups create `student` accounts. The login response includes the account role, and the frontend uses it to open the student or admin panel. Do not accept a role from a public signup form.
+Google signups create verified `student` accounts. Password signups remain pending until the email OTP is verified; only then is the `student` account created. The login response includes the account role, and the frontend uses it to open the student or admin panel. Do not accept a role from a public signup form.
 
 To grant an existing account admin access, use a trusted database session and update that account explicitly:
 
@@ -29,3 +29,9 @@ Replace the example email with the intended account's email. To revoke admin acc
 4. Restart the local backend or redeploy/restart the hosted backend after changing the variables.
 
 The frontend checkout uses the key ID returned by the backend. If the keys are missing, the order endpoint returns a configuration error. If Razorpay rejects the pair, verify the key ID and secret match and that the account is using the intended mode.
+
+## SMTP and password reset
+
+Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, and `FRONTEND_RESET_URL` in `backend/.env` for email verification and password-reset messages.
+
+For Gmail, use a Google App Password rather than the normal account password. After changing SMTP settings, restart the backend.

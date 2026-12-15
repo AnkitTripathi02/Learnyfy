@@ -7,7 +7,7 @@ import {
   FaUser,
 } from "react-icons/fa";
 import Swal from "sweetalert2";
-import { signup } from "../../api/authApi";
+import { signup, verifySignupOtp } from "../../api/authApi";
 import GoogleAuthButton from "./GoogleAuthButton";
 
 interface SignupFormProps {
@@ -122,29 +122,72 @@ const SignupForm = ({ onLogin }: SignupFormProps) => {
         },
       });
 
-      const response = await signup({
+      await signup({
         full_name: fullName,
         email,
         password,
       });
-
-      const payload = response?.data ?? response;
-      const message = response?.message || payload?.message || "Account created successfully.";
-
       Swal.close();
 
-      await Swal.fire({
-        icon: "success",
-        title: "Account created",
-        text: message,
+      const otpResult = await Swal.fire({
+        icon: "info",
+        title: "Verify your email",
+        text: "Enter the 6-digit OTP sent to your email. Your account is created only after verification.",
+        input: "text",
+        inputAttributes: {
+          inputmode: "numeric",
+          maxlength: "6",
+          pattern: "[0-9]{6}",
+          autocomplete: "one-time-code",
+        },
+        inputPlaceholder: "6-digit OTP",
+        showCancelButton: true,
+        confirmButtonText: "Verify OTP",
+        cancelButtonText: "Later",
+        confirmButtonColor: "#8b5cf6",
+        cancelButtonColor: "#374151",
         background: "#161122",
         color: "#ffffff",
-        confirmButtonColor: "#8b5cf6",
-        customClass: {
-          popup: "rounded-3xl",
-          confirmButton: "rounded-xl px-6 py-3",
+        preConfirm: (otp) => {
+          if (!/^\d{6}$/.test(otp || "")) {
+            Swal.showValidationMessage("Enter a valid 6-digit OTP.");
+            return false;
+          }
+          return otp;
         },
       });
+
+      if (otpResult.isConfirmed) {
+        try {
+          await verifySignupOtp(email, otpResult.value);
+          await Swal.fire({
+            icon: "success",
+            title: "Email verified",
+            text: "Your Learnyfy account is now verified.",
+            background: "#161122",
+            color: "#ffffff",
+            confirmButtonColor: "#8b5cf6",
+          });
+        } catch (error: any) {
+          await Swal.fire({
+            icon: "error",
+            title: "Verification failed",
+            text: error?.response?.data?.message || "Incorrect or expired OTP.",
+            background: "#161122",
+            color: "#ffffff",
+            confirmButtonColor: "#ef4444",
+          });
+        }
+      } else {
+        await Swal.fire({
+          icon: "info",
+          title: "Signup is pending",
+          text: "Your account has not been created. Log in with the same email to request a new OTP.",
+          background: "#161122",
+          color: "#ffffff",
+          confirmButtonColor: "#8b5cf6",
+        });
+      }
 
       onLogin();
     } catch (error: any) {
