@@ -4,7 +4,8 @@ import {
     FaCreditCard,
     FaUsers,
     FaBookOpen,
-    FaDownload,
+    FaFileExcel,
+    FaFilePdf,
     FaChartLine,
     FaCheckCircle,
     FaTimesCircle,
@@ -27,6 +28,12 @@ import {
 } from "recharts";
 
 import { getAnalytics } from "../../../api/analyticsApi";
+import Swal from "sweetalert2";
+import {
+    exportToExcel,
+    exportToPdf,
+    type ExportSection,
+} from "../../../utils/adminExport";
 
 interface AnalyticsData {
     summary: {
@@ -265,71 +272,86 @@ const AdminReports = () => {
               ].enrollments
             : 0;
 
-    /* =========================================================
-       CSV EXPORT
-    ========================================================= */
+    const getReportSections = (): ExportSection[] => {
+        if (!data) return [];
 
-    const downloadCSV = () => {
-        if (!data) return;
-
-        const rows: string[][] = [
-            [
-                "Course",
-                "Enrollments",
-                "Revenue",
-            ],
-            ...filteredCourses.map(
-                (course) => [
-                    course.course_title,
-                    String(
-                        course.enrollments
-                    ),
-                    String(
-                        course.revenue
-                    ),
-                ]
-            ),
-        ];
-
-        const csvContent = rows
-            .map((row) =>
-                row
-                    .map(
-                        (value) =>
-                            `"${value.replace(
-                                /"/g,
-                                '""'
-                            )}"`
-                    )
-                    .join(",")
-            )
-            .join("\n");
-
-        const blob = new Blob(
-            [csvContent],
+        return [
             {
-                type: "text/csv;charset=utf-8;",
+                name: "Overview",
+                headers: ["Metric", "Value"],
+                rows: [
+                    ["Summary scope", "All-time"],
+                    ["Monthly trend window", "Last 12 months"],
+                    ["Total revenue (INR)", totalRevenue],
+                    ["Total payments", totalPayments],
+                    ["Successful payments", data.summary.successful_payments],
+                    ["Pending payments", data.summary.pending_payments],
+                    ["Failed payments", data.summary.failed_payments],
+                    ["Payment success rate (%)", paymentSuccessRate],
+                    ["Total enrollments", totalEnrollments],
+                    ["Paid enrollments", data.summary.paid_enrollments],
+                    ["Free enrollments", data.summary.free_enrollments],
+                    ["Paid enrollment rate (%)", paidEnrollmentRate],
+                ],
+            },
+            {
+                name: "Monthly Revenue",
+                headers: ["Month", "Revenue (INR)"],
+                rows: revenueData.map((item) => [item.month, item.revenue]),
+            },
+            {
+                name: "Monthly Enrollments",
+                headers: ["Month", "Enrollments"],
+                rows: data.monthly_enrollments.map((item) => [
+                    item.month,
+                    item.enrollments,
+                ]),
+            },
+            {
+                name: "Monthly Users",
+                headers: ["Month", "New Users"],
+                rows: data.monthly_users.map((item) => [
+                    item.month,
+                    item.users,
+                ]),
+            },
+            {
+                name: "Top Courses",
+                headers: ["Rank", "Course ID", "Course", "Enrollments", "Revenue (INR)"],
+                rows: filteredCourses.map((course, index) => [
+                    index + 1,
+                    course.course_id,
+                    course.course_title,
+                    course.enrollments,
+                    Number(course.revenue) || 0,
+                ]),
+            },
+        ];
+    };
+
+    const handleExport = async (format: "pdf" | "excel") => {
+        try {
+            const sections = getReportSections();
+            const filename = `learnyfy-report-${new Date()
+                .toISOString()
+                .slice(0, 10)}`;
+
+            if (format === "pdf") {
+                await exportToPdf(filename, "LearnyFy Reports & Analytics", sections);
+            } else {
+                await exportToExcel(filename, sections);
             }
-        );
-
-        const url =
-            URL.createObjectURL(blob);
-
-        const link =
-            document.createElement("a");
-
-        link.href = url;
-
-        link.download =
-            "learnyfy-reports.csv";
-
-        document.body.appendChild(link);
-
-        link.click();
-
-        document.body.removeChild(link);
-
-        URL.revokeObjectURL(url);
+        } catch (exportError) {
+            console.error("Failed to export analytics report:", exportError);
+            void Swal.fire({
+                icon: "error",
+                title: "Export failed",
+                text: "The analytics report could not be generated. Please try again.",
+                background: "#161122",
+                color: "#ffffff",
+                confirmButtonColor: "#8b5cf6",
+            });
+        }
     };
 
     /* =========================================================
@@ -454,16 +476,24 @@ const AdminReports = () => {
 
                     </div>
 
-                    <button
-                        onClick={
-                            downloadCSV
-                        }
-                        className="flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-purple-500"
-                    >
-                        <FaDownload />
-
-                        Export Report
-                    </button>
+                    <div className="flex gap-2">
+                        <button
+                            type="button"
+                            onClick={() => handleExport("pdf")}
+                            className="flex items-center justify-center gap-2 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-200 transition hover:bg-red-500/20"
+                        >
+                            <FaFilePdf aria-hidden="true" />
+                            PDF
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => handleExport("excel")}
+                            className="flex items-center justify-center gap-2 rounded-xl border border-green-400/20 bg-green-500/10 px-4 py-3 text-sm font-semibold text-green-200 transition hover:bg-green-500/20"
+                        >
+                            <FaFileExcel aria-hidden="true" />
+                            Excel
+                        </button>
+                    </div>
 
                 </div>
 

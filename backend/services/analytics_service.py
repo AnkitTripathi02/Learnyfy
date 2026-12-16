@@ -234,44 +234,49 @@ def get_analytics_stats(db: Session):
     # TOP COURSES
     # =========================================================
 
+    enrollment_counts = (
+        db.query(
+            Enrollment.course_id.label("course_id"),
+            func.count(Enrollment.id).label("enrollments"),
+        )
+        .group_by(Enrollment.course_id)
+        .subquery()
+    )
+
+    paid_course_revenue = (
+        db.query(
+            Payment.course_id.label("course_id"),
+            func.sum(Payment.amount).label("revenue"),
+        )
+        .filter(Payment.status == "paid")
+        .group_by(Payment.course_id)
+        .subquery()
+    )
+
     top_course_data = (
         db.query(
             Course.id,
             Course.title,
-
-            func.count(
-                Enrollment.id
-            ).label("enrollments"),
-
             func.coalesce(
-                func.sum(
-                    Payment.amount
-                ),
-                0
-            ).label("revenue")
+                enrollment_counts.c.enrollments,
+                0,
+            ).label("enrollments"),
+            func.coalesce(
+                paid_course_revenue.c.revenue,
+                0,
+            ).label("revenue"),
         )
         .outerjoin(
-            Enrollment,
-            Enrollment.course_id == Course.id
+            enrollment_counts,
+            enrollment_counts.c.course_id == Course.id,
         )
         .outerjoin(
-            Payment,
-            (
-                Payment.course_id == Course.id
-            )
-            &
-            (
-                Payment.status == "paid"
-            )
-        )
-        .group_by(
-            Course.id,
-            Course.title
+            paid_course_revenue,
+            paid_course_revenue.c.course_id == Course.id,
         )
         .order_by(
-            func.count(
-                Enrollment.id
-            ).desc()
+            func.coalesce(enrollment_counts.c.enrollments, 0).desc(),
+            Course.title.asc(),
         )
         .limit(10)
         .all()
@@ -284,12 +289,8 @@ def get_analytics_stats(db: Session):
         top_courses.append({
             "course_id": str(row.id),
             "course_title": row.title,
-            "enrollments": int(
-                row.enrollments or 0
-            ),
-            "revenue": float(
-                row.revenue or 0
-            )
+            "enrollments": int(row.enrollments or 0),
+            "revenue": float(row.revenue or 0),
         })
 
     # =========================================================

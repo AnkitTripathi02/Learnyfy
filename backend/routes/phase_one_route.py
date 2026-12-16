@@ -14,6 +14,7 @@ from models.course_model import Course
 from models.course_review_model import CourseReview
 from models.wishlist_model import Wishlist
 from models.assessment_model import Quiz, QuizQuestion, QuizAttempt
+from services.notification_service import notify_admins
 from schemas.phase_one_schema import (
     ReviewCreate,
     QuizCreate,
@@ -86,6 +87,11 @@ def upsert_review(
             comment=data.comment,
         )
         db.add(review)
+    notify_admins(
+        db,
+        "Course review submitted",
+        f"{current_user.full_name} submitted a review for {course.title}.",
+    )
     db.commit()
     db.refresh(review)
     return {"message": "Review saved.", "review": {
@@ -118,6 +124,11 @@ def add_wishlist(
     ).first()
     if not existing:
         db.add(Wishlist(course_id=course_id, user_id=current_user.id))
+        notify_admins(
+            db,
+            "Course added to wishlist",
+            f"{current_user.full_name} saved {course.title} to their wishlist.",
+        )
         db.commit()
     return {"message": "Added to wishlist.", "wishlisted": True}
 
@@ -132,6 +143,13 @@ def remove_wishlist(
         Wishlist.course_id == course_id,
         Wishlist.user_id == current_user.id,
     ).delete()
+    course = db.query(Course).filter(Course.id == course_id).first()
+    if course:
+        notify_admins(
+            db,
+            "Course removed from wishlist",
+            f"{current_user.full_name} removed {course.title} from their wishlist.",
+        )
     db.commit()
     return {"message": "Removed from wishlist.", "wishlisted": False}
 
@@ -259,6 +277,11 @@ def submit_quiz(
         completed_at=datetime.utcnow(),
     )
     db.add(attempt)
+    notify_admins(
+        db,
+        "Course quiz completed",
+        f"{current_user.full_name} completed the quiz for course {quiz.course_id} and scored {score}%.",
+    )
     db.commit()
     db.refresh(attempt)
     return {

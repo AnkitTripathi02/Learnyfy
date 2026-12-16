@@ -14,7 +14,7 @@ const VerifyEmail = () => {
       return;
     }
     verifyEmail(token)
-      .then(() => setStatus("Email verified successfully"))
+      .then((response) => setStatus(response.message))
       .catch(() => setStatus("Verification link is invalid or has expired."));
   }, [searchParams]);
 

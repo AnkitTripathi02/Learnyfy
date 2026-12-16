@@ -1,5 +1,13 @@
 import razorpay
+from decimal import Decimal
+import requests
+from razorpay.errors import BadRequestError, GatewayError, ServerError
+
 from config import RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET
+
+
+class PaymentGatewayError(Exception):
+    pass
 
 
 def _get_client():
@@ -42,3 +50,42 @@ def verify_razorpay_payment(
     })
 
     return True
+
+
+def create_razorpay_refund(
+    payment_id: str,
+    amount: Decimal,
+    refund_request_id: int,
+):
+    amount_in_paise = int((amount * Decimal("100")).quantize(Decimal("1")))
+    try:
+        return _get_client().payment.refund(
+            payment_id,
+            {
+                "amount": amount_in_paise,
+                "notes": {
+                    "learnyfy_refund_request_id": str(refund_request_id),
+                },
+            },
+        )
+    except (
+        BadRequestError,
+        GatewayError,
+        ServerError,
+        requests.RequestException,
+        RuntimeError,
+    ) as error:
+        raise PaymentGatewayError("The payment gateway could not process the refund.") from error
+
+
+def fetch_razorpay_refund(refund_id: str):
+    try:
+        return _get_client().refund.fetch(refund_id)
+    except (
+        BadRequestError,
+        GatewayError,
+        ServerError,
+        requests.RequestException,
+        RuntimeError,
+    ) as error:
+        raise PaymentGatewayError("The payment gateway refund status is unavailable.") from error

@@ -133,6 +133,15 @@ const Navbar = ({
       case "/admin/payments":
         return t("navigation.payments");
 
+      case "/admin/discussions":
+        return "Lesson discussions";
+
+      case "/admin/access":
+        return "Course access";
+
+      case "/admin/refunds":
+        return "Refund requests";
+
       case "/admin/analytics":
         return t("navigation.analytics");
 
@@ -141,6 +150,9 @@ const Navbar = ({
 
       case "/dashboard/my-courses":
         return t("navigation.myCourses");
+
+      case "/dashboard/payments":
+        return "Payments & refunds";
 
       case "/dashboard/progress":
         return t("navigation.progress");

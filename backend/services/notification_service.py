@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 
 from models.notification_model import UserNotification
+from models.user_model import User
 
 
 def create_notification(
@@ -18,6 +19,26 @@ def create_notification(
     )
     db.add(notification)
     return notification
+
+
+def notify_admins(
+    db: Session,
+    title: str,
+    message: str,
+    notification_type: str = "info",
+):
+    admin_ids = db.query(User.id).filter(
+        User.role == "admin",
+        User.is_active.is_(True),
+    )
+    for (admin_id,) in admin_ids:
+        create_notification(
+            db,
+            admin_id,
+            title,
+            message,
+            notification_type,
+        )
 
 
 def list_notifications(db: Session, user_id):

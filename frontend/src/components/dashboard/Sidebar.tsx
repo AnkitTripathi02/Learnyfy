@@ -10,6 +10,10 @@ import {
   FaSearch,
   FaTrophy,
   FaHeart,
+  FaTicketAlt,
+  FaComments,
+  FaKey,
+  FaUndo,
 } from "react-icons/fa";
 
 import { useNavigate, useLocation } from "react-router-dom";
@@ -127,6 +131,26 @@ const Sidebar = ({
               path: "/admin/payments",
             },
             {
+              icon: <FaTicketAlt />,
+              title: "Coupons",
+              path: "/admin/coupons",
+            },
+            {
+              icon: <FaComments />,
+              title: "Discussions",
+              path: "/admin/discussions",
+            },
+            {
+              icon: <FaKey />,
+              title: "Course access",
+              path: "/admin/access",
+            },
+            {
+              icon: <FaUndo />,
+              title: "Refunds",
+              path: "/admin/refunds",
+            },
+            {
               icon: <FaChartLine />,
               title: t("navigation.analytics"),
               path: "/admin/analytics",
@@ -152,6 +176,11 @@ const Sidebar = ({
               icon: <FaGraduationCap />,
               title: t("navigation.myCourses"),
               path: "/dashboard/my-courses",
+            },
+            {
+              icon: <FaCreditCard />,
+              title: "Payments & refunds",
+              path: "/dashboard/payments",
             },
             {
               icon: <FaSearch />,

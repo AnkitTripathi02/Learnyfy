@@ -22,6 +22,7 @@ import {
     getCourseProgress,
     accessLesson,
 } from "../api/lessonProgressApi";
+import LessonLearningPanel from "../components/lesson/LessonLearningPanel";
 
 // import Navbar from "../components/home/Navbar";
 // import Footer from "../components/home/Footer";
@@ -1438,6 +1439,14 @@ const selectLesson = async (
                                         )}
 
                                 </div>
+
+                                {isEnrolled && selectedLesson && (
+                                    <LessonLearningPanel
+                                        key={selectedLesson.id}
+                                        lessonId={String(selectedLesson.id)}
+                                        isEnrolled={isEnrolled}
+                                    />
+                                )}
 
                                 {/* ================= NAVIGATION ================= */}
 

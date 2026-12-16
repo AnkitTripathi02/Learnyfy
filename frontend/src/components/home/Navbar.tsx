@@ -461,9 +461,7 @@ const Navbar = () => {
 
             <button
               type="button"
-              onClick={() =>
-                goToSection("contact")
-              }
+              onClick={() => navigate("/contact")}
               className="
               font-medium
               text-gray-200

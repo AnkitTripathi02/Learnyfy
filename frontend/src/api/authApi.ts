@@ -48,6 +48,10 @@ export const sendSignupOtp = async (email: string) => {
 };
 
 export const verifySignupOtp = async (email: string, otp: string) => {
-  const response = await axiosInstance.post("/auth/verify-signup-otp", { email, otp });
+  const response = await axiosInstance.post<{
+    success: boolean;
+    message: string;
+    data: { confirmation_email_sent: boolean | null };
+  }>("/auth/verify-signup-otp", { email, otp });
   return response.data;
 };

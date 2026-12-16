@@ -21,6 +21,18 @@ from models.assessment_model import Quiz, QuizQuestion, QuizAttempt
 from models.email_verification_model import EmailVerificationToken
 from models.email_otp_model import EmailOtp
 from models.pending_signup_model import PendingSignup
+from models.coupon_model import (
+    Coupon,
+    CouponPaymentReservation,
+    CouponPolicy,
+    CouponReservation,
+)
+from models.lesson_learning_model import (
+    LessonDiscussion,
+    LessonDiscussionVote,
+    LessonPersonalization,
+)
+from models.refund_model import RefundRequest
 from routes.user_route import router as user_router
 
 # Routes
@@ -38,6 +50,11 @@ from routes.payment_route import router as payment_router
 from routes.analytics_route import router as analytics_router
 from routes.notification_route import router as notification_router
 from routes.phase_one_route import router as phase_one_router
+from routes.contact_route import router as contact_router
+from routes.coupon_route import router as coupon_router
+from routes.lesson_learning_route import router as lesson_learning_router
+from routes.refund_route import router as refund_router
+from routes.admin_access_route import router as admin_access_router
 
 from middlewares.logging import log_requests
 from utils.exceptions import AppException
@@ -176,4 +193,34 @@ app.include_router(
 app.include_router(
     phase_one_router,
     prefix="/api",
+)
+
+app.include_router(
+    contact_router,
+    prefix="/api/contact",
+    tags=["Contact"],
+)
+
+app.include_router(
+    coupon_router,
+    prefix="/api",
+    tags=["Coupons"],
+)
+
+app.include_router(
+    lesson_learning_router,
+    prefix="/api",
+    tags=["Lesson Learning"],
+)
+
+app.include_router(
+    refund_router,
+    prefix="/api",
+    tags=["Refunds"],
+)
+
+app.include_router(
+    admin_access_router,
+    prefix="/api/admin",
+    tags=["Admin Course Access"],
 )

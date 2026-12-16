@@ -1,16 +1,10 @@
 import { Link } from "react-router-dom";
-import {
-  FaFacebook,
-  FaInstagram,
-  FaLinkedin,
-  FaGithub,
-  FaGraduationCap,
-} from "react-icons/fa";
+import { FaGraduationCap } from "react-icons/fa";
 
 const Footer = () => {
   return (
     <footer
-      id="contact"
+      id="site-footer"
       className="bg-[#0f172a] text-gray-400"
     >
       <div className="mx-auto max-w-7xl px-6 py-16">
@@ -45,48 +39,48 @@ const Footer = () => {
             <ul className="space-y-3">
 
               <li>
-                <a
-                  href="#home"
+                <Link
+                  to="/"
                   className="transition hover:text-indigo-400"
                 >
                   Home
-                </a>
+                </Link>
               </li>
 
               <li>
-                <a
-                  href="#courses"
+                <Link
+                  to="/#courses"
                   className="transition hover:text-indigo-400"
                 >
                   Courses
-                </a>
+                </Link>
               </li>
 
               <li>
-                <a
-                  href="#categories"
+                <Link
+                  to="/#categories"
                   className="transition hover:text-indigo-400"
                 >
                   Categories
-                </a>
+                </Link>
               </li>
 
               <li>
-                <a
-                  href="#about"
+                <Link
+                  to="/#about"
                   className="transition hover:text-indigo-400"
                 >
                   About Us
-                </a>
+                </Link>
               </li>
 
               <li>
-                <a
-                  href="#contact"
+                <Link
+                  to="/contact"
                   className="transition hover:text-indigo-400"
                 >
                   Contact
-                </a>
+                </Link>
               </li>
 
             </ul>
@@ -134,25 +128,13 @@ const Footer = () => {
 
             <p>Email</p>
 
-            <p className="mt-1 text-indigo-400">
-              support@learnyfy.com
-            </p>
+            <a href="mailto:learnyfy.official@gmail.com" className="mt-1 inline-block text-indigo-400 hover:text-indigo-300">
+              learnyfy.official@gmail.com
+            </a>
 
-            <p className="mt-4">
-              Mumbai, Maharashtra
-            </p>
-
-            <div className="mt-8 flex gap-5 text-2xl">
-
-              <FaFacebook className="cursor-pointer transition hover:text-blue-500" />
-
-              <FaInstagram className="cursor-pointer transition hover:text-pink-500" />
-
-              <FaLinkedin className="cursor-pointer transition hover:text-sky-500" />
-
-              <FaGithub className="cursor-pointer transition hover:text-white" />
-
-            </div>
+            <Link to="/contact" className="mt-4 block hover:text-white">
+              Send us a message
+            </Link>
 
           </div>
 

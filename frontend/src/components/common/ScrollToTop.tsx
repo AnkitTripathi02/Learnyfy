@@ -48,7 +48,7 @@ const ScrollToTop = () => {
                     behavior: "smooth",
                 })
             }
-           className="fixed bottom-6 right-6 z-[999] transition-transform duration-300 hover:scale-110"
+           className="fixed bottom-6 right-24 z-40 transition-transform duration-300 hover:scale-110"
         >
            <div className="relative h-[55px] w-[55px]">
 

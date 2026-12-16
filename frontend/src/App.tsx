@@ -13,6 +13,11 @@ const CourseCompleted = lazy(() => import("./pages/CourseCompleted"));
 const Certificate = lazy(() => import("./pages/Certificate"));
 const AdminDashboard = lazy(() => import("./pages/Admin/Dashboard/AdminDashboard"));
 const CourseManagement = lazy(() => import("./pages/Admin/Course/CourseManagement"));
+const AdminCoupons = lazy(() => import("./pages/Admin/Coupons/AdminCoupons"));
+const AdminDiscussions = lazy(() => import("./pages/Admin/Discussions/AdminDiscussions"));
+const AdminAccess = lazy(() => import("./pages/Admin/Access/AdminAccess"));
+const AdminRefunds = lazy(() => import("./pages/Admin/Refunds/AdminRefunds"));
+const MyPayments = lazy(() => import("./pages/MyPayments"));
 const Courses = lazy(() => import("./pages/Courses"));
 const CourseDetails = lazy(() => import("./pages/CourseDetails"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
@@ -34,6 +39,9 @@ const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Quiz = lazy(() => import("./pages/Quiz"));
 const Wishlist = lazy(() => import("./pages/Wishlist"));
 const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
+const VerifySignupOtp = lazy(() => import("./pages/VerifySignupOtp"));
+const Contact = lazy(() => import("./pages/Contact"));
+const SupportChatbot = lazy(() => import("./components/common/SupportChatbot"));
 
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
@@ -73,6 +81,8 @@ function App() {
   <Route path="/signup" element={<AuthPage />} />
   <Route path="/reset-password" element={<ResetPassword />} />
   <Route path="/verify-email" element={<VerifyEmail />} />
+  <Route path="/verify-otp" element={<VerifySignupOtp />} />
+  <Route path="/contact" element={<Contact />} />
 
   <Route path="/courses" element={<Courses />} />
   <Route path="/courses/:id" element={<CourseDetails />} />
@@ -103,6 +113,11 @@ function App() {
     <Route
       path="my-courses"
       element={<MyCourses />}
+    />
+
+    <Route
+      path="payments"
+      element={<MyPayments />}
     />
 
     <Route
@@ -183,6 +198,26 @@ function App() {
   />
 
   <Route
+    path="coupons"
+    element={<AdminCoupons />}
+  />
+
+  <Route
+    path="discussions"
+    element={<AdminDiscussions />}
+  />
+
+  <Route
+    path="access"
+    element={<AdminAccess />}
+  />
+
+  <Route
+    path="refunds"
+    element={<AdminRefunds />}
+  />
+
+  <Route
     path="analytics"
     element={<AdminAnalytics />}
   />
@@ -218,6 +253,7 @@ function App() {
   <Route path="*" element={<NotFound />} />
 
 </Routes>
+<SupportChatbot />
 </Suspense>
   );
 }

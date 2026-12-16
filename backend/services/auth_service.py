@@ -1,14 +1,15 @@
 from secrets import token_urlsafe, randbelow
 from datetime import datetime, timedelta, timezone
 import hashlib
-import smtplib
-from email.message import EmailMessage
+import logging
 
 import requests
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 from config import GOOGLE_CLIENT_ID
 from utils.exceptions import AppException
+from services.email_service import send_branded_email, send_email_verified_confirmation
+from services.notification_service import notify_admins
 
 from models.user_model import User
 from schemas.auth_schema import UserSignup
@@ -18,7 +19,27 @@ from models.password_reset_model import PasswordResetToken
 from models.email_verification_model import EmailVerificationToken
 from models.email_otp_model import EmailOtp
 from models.pending_signup_model import PendingSignup
-from config import SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM, FRONTEND_RESET_URL
+from config import (
+    CONTACT_RECIPIENT,
+    FRONTEND_RESET_URL,
+    SMTP_HOST,
+    SMTP_PASSWORD,
+    SMTP_USER,
+)
+
+logger = logging.getLogger(__name__)
+
+
+def _send_email_verified_confirmation(email: str, full_name: str) -> bool:
+    try:
+        send_email_verified_confirmation(email, full_name)
+    except AppException as exc:
+        logger.warning(
+            "Account verification succeeded but the confirmation email failed: %s",
+            exc.message,
+        )
+        return False
+    return True
 
 
 def signup_user(db: Session, user: UserSignup):
@@ -220,6 +241,12 @@ def google_login_user(db: Session, access_token: str):
             is_email_verified=True,
         )
         db.add(user)
+        notify_admins(
+            db,
+            "New student account",
+            f"{user.full_name} created a LearnyFy account with Google.",
+            "success",
+        )
         db.commit()
         db.refresh(user)
     elif not user.is_email_verified:
@@ -268,18 +295,14 @@ def request_password_reset(db: Session, email: str) -> str | None:
 
     if SMTP_HOST and SMTP_USER and SMTP_PASSWORD:
         reset_link = f"{FRONTEND_RESET_URL}?token={raw_token}"
-        message = EmailMessage()
-        message["Subject"] = "Reset your Learnyfy password"
-        message["From"] = SMTP_FROM or SMTP_USER
-        message["To"] = user.email
-        message.set_content(
-            f"Use this link to reset your Learnyfy password:\n\n{reset_link}\n\n"
-            "The link expires in 30 minutes."
+        send_branded_email(
+            recipient=user.email,
+            subject="LearnyFy | Reset your password",
+            heading="Reset your password",
+            body="We received a request to reset your LearnyFy account password. This secure link expires in 30 minutes.",
+            action_label="Reset password",
+            action_url=reset_link,
         )
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
-            server.starttls()
-            server.login(SMTP_USER, SMTP_PASSWORD)
-            server.send_message(message)
 
     return raw_token
 
@@ -325,20 +348,19 @@ def request_email_verification(db: Session, email: str) -> str | None:
 
     if SMTP_HOST and SMTP_USER and SMTP_PASSWORD:
         verify_link = f"{FRONTEND_RESET_URL.replace('/reset-password', '/verify-email')}?token={raw_token}"
-        message = EmailMessage()
-        message["Subject"] = "Verify your Learnyfy email"
-        message["From"] = SMTP_FROM or SMTP_USER
-        message["To"] = user.email
-        message.set_content(f"Verify your Learnyfy email:\n\n{verify_link}\n\nThe link expires in 24 hours.")
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
-            server.starttls()
-            server.login(SMTP_USER, SMTP_PASSWORD)
-            server.send_message(message)
+        send_branded_email(
+            recipient=user.email,
+            subject="LearnyFy | Verify your email",
+            heading="Verify your email address",
+            body="Please verify your email address to secure your LearnyFy account. This link expires in 24 hours.",
+            action_label="Verify email",
+            action_url=verify_link,
+        )
 
     return raw_token
 
 
-def verify_email(db: Session, raw_token: str) -> None:
+def verify_email(db: Session, raw_token: str) -> bool:
     token_hash = hashlib.sha256(raw_token.encode()).hexdigest()
     verification = db.query(EmailVerificationToken).filter(
         EmailVerificationToken.token_hash == token_hash,
@@ -358,33 +380,26 @@ def verify_email(db: Session, raw_token: str) -> None:
         EmailVerificationToken.user_id == user.id
     ).delete()
     db.commit()
+    return _send_email_verified_confirmation(user.email, user.full_name)
 
 
 def _send_verification_otp(email: str, otp: str) -> None:
-    if not (SMTP_HOST and SMTP_USER and SMTP_PASSWORD):
-        raise AppException(
-            message="SMTP is not configured. Contact the administrator.",
-            status_code=503,
-        )
-
-    message = EmailMessage()
-    message["Subject"] = "Your Learnyfy email verification OTP"
-    message["From"] = SMTP_FROM or SMTP_USER
-    message["To"] = email
-    message.set_content(
-        f"Your Learnyfy verification OTP is {otp}.\n\n"
-        "This OTP expires in 10 minutes and should not be shared."
+    support_email = CONTACT_RECIPIENT or "learnyfy.official@gmail.com"
+    send_branded_email(
+        recipient=email,
+        subject="LearnyFy | Verify your email address",
+        heading="Verify your email address",
+        body=(
+            "Use the one-time password below to complete your LearnyFy signup. "
+            "This code expires in 10 minutes. For your security, never share it with anyone."
+        ),
+        reply_to=support_email,
+        footer_note=(
+            "If you did not request this code, you can safely ignore this email. "
+            f"For help, contact {support_email}."
+        ),
+        otp_code=otp,
     )
-    try:
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=15) as server:
-            server.starttls()
-            server.login(SMTP_USER, SMTP_PASSWORD)
-            server.send_message(message)
-    except (smtplib.SMTPException, OSError):
-        raise AppException(
-            message="Verification email could not be sent. Please try again.",
-            status_code=503,
-        )
 
 
 def send_signup_otp(db: Session, email: str) -> None:
@@ -419,7 +434,7 @@ def send_signup_otp(db: Session, email: str) -> None:
     _send_verification_otp(user.email, otp)
 
 
-def verify_signup_otp(db: Session, email: str, otp: str) -> None:
+def verify_signup_otp(db: Session, email: str, otp: str) -> bool | None:
     normalized_email = email.lower()
     pending = db.query(PendingSignup).filter(
         PendingSignup.email == normalized_email,
@@ -448,8 +463,14 @@ def verify_signup_otp(db: Session, email: str, otp: str) -> None:
         )
         db.add(user)
         db.delete(pending)
+        notify_admins(
+            db,
+            "New student account",
+            f"{user.full_name} completed signup and email verification.",
+            "success",
+        )
         db.commit()
-        return
+        return _send_email_verified_confirmation(user.email, user.full_name)
 
     user = db.query(User).filter(func.lower(User.email) == normalized_email).first()
     if not user:
@@ -458,7 +479,7 @@ def verify_signup_otp(db: Session, email: str, otp: str) -> None:
             status_code=404,
         )
     if user.is_email_verified:
-        return
+        return None
 
     verification = db.query(EmailOtp).filter(
         EmailOtp.user_id == user.id,
@@ -489,3 +510,4 @@ def verify_signup_otp(db: Session, email: str, otp: str) -> None:
     user.is_email_verified = True
     db.delete(verification)
     db.commit()
+    return _send_email_verified_confirmation(user.email, user.full_name)

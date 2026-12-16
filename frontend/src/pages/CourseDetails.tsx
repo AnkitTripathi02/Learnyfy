@@ -9,7 +9,13 @@ import { enrollCourse } from "../api/enrollmentApi";
 import Navbar from "../components/home/Navbar";
 import Footer from "../components/home/Footer";
 import Swal from "sweetalert2";
-import { createPaymentOrder, verifyPayment } from "../api/paymentApi";
+import axios from "axios";
+import {
+    createPaymentOrder,
+    reportPaymentStatus,
+    verifyPayment,
+} from "../api/paymentApi";
+import { CouponQuote, validateCoupon } from "../api/couponApi";
 import {
     addToWishlist,
     getCourseQuizzes,
@@ -59,6 +65,45 @@ const CourseDetails = () => {
     const [reviews, setReviews] = useState<any>({ average_rating: 0, count: 0, reviews: [] });
     const [quizzes, setQuizzes] = useState<any[]>([]);
     const [wishlisted, setWishlisted] = useState(false);
+    const [couponCode, setCouponCode] = useState("");
+    const [appliedCoupon, setAppliedCoupon] = useState<CouponQuote | null>(null);
+    const [couponError, setCouponError] = useState("");
+    const [couponLoading, setCouponLoading] = useState(false);
+
+    const handleApplyCoupon = async () => {
+        const userData = localStorage.getItem("user");
+        const currentUser = userData ? JSON.parse(userData) : null;
+        if (!currentUser?.id) {
+            navigate("/login");
+            return;
+        }
+        const codes = couponCode
+            .split(",")
+            .map((code) => code.trim().toUpperCase())
+            .filter(Boolean);
+        if (!id || codes.length === 0) {
+            setCouponError("Enter a coupon code first.");
+            return;
+        }
+
+        setCouponLoading(true);
+        setCouponError("");
+        try {
+            const quote = await validateCoupon(id, codes);
+            setAppliedCoupon(quote);
+            setCouponCode(quote.code);
+        } catch (error: unknown) {
+            const message = axios.isAxiosError<{ detail?: string; message?: string }>(error)
+                ? error.response?.data?.detail ||
+                  error.response?.data?.message ||
+                  "Unable to validate this coupon."
+                : "Unable to validate this coupon.";
+            setAppliedCoupon(null);
+            setCouponError(message);
+        } finally {
+            setCouponLoading(false);
+        }
+    };
 
     // =========================================================
     // ACCORDION STATE
@@ -557,6 +602,61 @@ const CourseDetails = () => {
                                 </div>
                             </div>
 
+                            {!isAdmin && Number(course.price) > 0 && (
+                                <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+                                    <label
+                                        htmlFor="course-coupon"
+                                        className="block text-sm font-semibold text-white"
+                                    >
+                                        Have a coupon?
+                                    </label>
+                                    <div className="mt-3 flex gap-2">
+                                        <input
+                                            id="course-coupon"
+                                            value={couponCode}
+                                            onChange={(event) => {
+                                                setCouponCode(event.target.value.toUpperCase());
+                                                setAppliedCoupon(null);
+                                                setCouponError("");
+                                            }}
+                                            maxLength={110}
+                                            placeholder="Code or codes separated by commas"
+                                            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0f0b1d] px-4 py-3 text-sm uppercase text-white outline-none placeholder:normal-case placeholder:text-slate-500 focus:border-indigo-400"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => void handleApplyCoupon()}
+                                            disabled={couponLoading || !couponCode.trim()}
+                                            className="rounded-xl border border-indigo-400/40 px-4 py-3 text-sm font-semibold text-indigo-200 transition hover:bg-indigo-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+                                        >
+                                            {couponLoading ? "Checking..." : "Apply"}
+                                        </button>
+                                    </div>
+                                    {couponError && (
+                                        <p role="alert" className="mt-2 text-sm text-rose-300">
+                                            {couponError}
+                                        </p>
+                                    )}
+                                    {appliedCoupon && (
+                                        <div className="mt-4 flex items-center justify-between gap-4 border-t border-white/10 pt-4 text-sm">
+                                            <span className="text-emerald-300">
+                                                {appliedCoupon.code} applied · {appliedCoupon.discount_percent}% off
+                                            </span>
+                                            <span className="text-right">
+                                                <span className="mr-2 text-slate-500 line-through">
+                                                    ₹{appliedCoupon.base_amount.toFixed(2)}
+                                                </span>
+                                                <strong className="text-white">
+                                                    {appliedCoupon.final_amount === 0
+                                                        ? "FREE"
+                                                        : `₹${appliedCoupon.final_amount.toFixed(2)}`}
+                                                </strong>
+                                            </span>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
                             {/* =================================================
                                 ENROLL BUTTON
                             ================================================== */}
@@ -696,22 +796,6 @@ const CourseDetails = () => {
                                             // =====================================
                                             // PAID COURSE
                                             // =====================================
-                                            const razorpayLoaded =
-                                                await loadRazorpay();
-
-                                            if (!razorpayLoaded) {
-                                                Swal.fire({
-                                                    icon: "error",
-                                                    title: "Payment Error",
-                                                    text: "Unable to load payment gateway.",
-                                                    background:
-                                                        "#161122",
-                                                    color: "#ffffff",
-                                                });
-
-                                                return;
-                                            }
-
                                             Swal.fire({
                                                 title: "Preparing Payment...",
                                                 text: "Please wait...",
@@ -731,11 +815,48 @@ const CourseDetails = () => {
                                             const order =
                                                 await createPaymentOrder(
                                                     course.id,
-                                                    loggedInUser.id
+                                                    loggedInUser.id,
+                                                    appliedCoupon?.codes
                                                 );
 
                                             Swal.close();
 
+                                            if (order.free_enrollment) {
+                                                await Swal.fire({
+                                                    icon: "success",
+                                                    title: "You're Enrolled! 🎉",
+                                                    text: `Your ${appliedCoupon?.discount_percent ?? order.discount_percent}% coupon covered the full price of ${course.title}.`,
+                                                    background: "#161122",
+                                                    color: "#ffffff",
+                                                    confirmButtonText: "Start Learning",
+                                                    confirmButtonColor: "#6366f1",
+                                                });
+                                                navigate(`/dashboard/learn/${course.id}`);
+                                                return;
+                                            }
+
+                                            const razorpayLoaded = await loadRazorpay();
+                                            if (!razorpayLoaded) {
+                                                await reportPaymentStatus(
+                                                    order.order_id,
+                                                    "failed"
+                                                ).catch((statusError: unknown) => {
+                                                    console.error(
+                                                        "Failed to report payment gateway load failure:",
+                                                        statusError
+                                                    );
+                                                });
+                                                Swal.fire({
+                                                    icon: "error",
+                                                    title: "Payment Error",
+                                                    text: "Unable to load payment gateway.",
+                                                    background: "#161122",
+                                                    color: "#ffffff",
+                                                });
+                                                return;
+                                            }
+
+                                            let paymentCompleted = false;
                                             const options = {
                                                 key: order.key_id,
 
@@ -757,6 +878,7 @@ const CourseDetails = () => {
                                                     async function (
                                                         response: any
                                                     ) {
+                                                        paymentCompleted = true;
                                                         try {
                                                             Swal.fire({
                                                                 title: "Verifying Payment...",
@@ -850,9 +972,17 @@ const CourseDetails = () => {
                                                 modal: {
                                                     ondismiss:
                                                         function () {
-                                                            console.log(
-                                                                "Payment cancelled"
-                                                            );
+                                                            if (!paymentCompleted) {
+                                                                void reportPaymentStatus(
+                                                                    order.order_id,
+                                                                    "cancelled"
+                                                                ).catch((statusError: unknown) => {
+                                                                    console.error(
+                                                                        "Failed to report cancelled payment:",
+                                                                        statusError
+                                                                    );
+                                                                });
+                                                            }
                                                         },
                                                 },
                                             };
@@ -862,6 +992,21 @@ const CourseDetails = () => {
                                                     options
                                                 );
 
+                                            razorpay.on(
+                                                "payment.failed",
+                                                (failure: any) => {
+                                                    void reportPaymentStatus(
+                                                        failure?.error?.metadata?.order_id ||
+                                                            order.order_id,
+                                                        "failed"
+                                                    ).catch((statusError: unknown) => {
+                                                        console.error(
+                                                            "Failed to report failed payment:",
+                                                            statusError
+                                                        );
+                                                    });
+                                                }
+                                            );
                                             razorpay.open();
                                         } catch (error: any) {
                                             console.error(

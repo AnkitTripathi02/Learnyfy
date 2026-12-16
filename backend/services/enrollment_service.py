@@ -1,13 +1,14 @@
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 from fastapi import HTTPException
+from decimal import Decimal
 
 from models.course_model import Course
 from models.enrollment_model import Enrollment
 from models.lesson_model import Lesson
 from models.lesson_progress_model import LessonProgress
 from models.module_model import Module
-from services.notification_service import create_notification
+from services.notification_service import create_notification, notify_admins
 
 from datetime import datetime, timezone, timedelta
 
@@ -35,6 +36,11 @@ def enroll_course(
             status_code=404,
             detail="Course not found",
         )
+    if course.price is not None and Decimal(str(course.price)) > 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Paid courses must be enrolled through the payment process.",
+        )
 
     # =========================================================
     # CHECK EXISTING ENROLLMENT
@@ -60,7 +66,11 @@ def enroll_course(
         # =====================================================
         if (
             existing.expires_at
-            and existing.expires_at <= now
+            and (
+                existing.expires_at.replace(tzinfo=timezone.utc)
+                if existing.expires_at.tzinfo is None
+                else existing.expires_at
+            ) <= now
             and course.access_duration_days
         ):
             existing.expires_at = (
@@ -116,6 +126,12 @@ def enroll_course(
         f"You are now enrolled in {course.title}.",
         "success",
     )
+    notify_admins(
+        db,
+        "New course enrollment",
+        f"A learner enrolled in {course.title}.",
+        "success",
+    )
     db.commit()
     db.refresh(enrollment)
 
@@ -140,7 +156,8 @@ def get_my_courses(
             Enrollment.course_id == Course.id
         )
         .filter(
-            Enrollment.user_id == user_id
+            Enrollment.user_id == user_id,
+            Enrollment.isactive.is_(True),
         )
         .all()
     )
@@ -152,7 +169,10 @@ def get_my_courses(
         )
         .join(Lesson, Lesson.module_id == Module.id)
         .join(Enrollment, Enrollment.course_id == Module.course_id)
-        .filter(Enrollment.user_id == user_id)
+        .filter(
+            Enrollment.user_id == user_id,
+            Enrollment.isactive.is_(True),
+        )
         .group_by(Module.course_id)
         .all()
     )
@@ -167,6 +187,7 @@ def get_my_courses(
         .join(Enrollment, Enrollment.course_id == Module.course_id)
         .filter(
             Enrollment.user_id == user_id,
+            Enrollment.isactive.is_(True),
             LessonProgress.user_id == user_id,
             LessonProgress.course_id == Module.course_id,
             LessonProgress.is_completed.is_(True),

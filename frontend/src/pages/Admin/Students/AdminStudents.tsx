@@ -7,23 +7,36 @@ import {
     FaUserGraduate,
     FaUserCheck,
     FaUserTimes,
-    FaDownload,
+    FaFileExcel,
+    FaFilePdf,
     FaTrash,
     FaBan,
     FaCheckCircle,
 } from "react-icons/fa";
 
 import Swal from "sweetalert2";
-import { saveAs } from "file-saver";
 
 import {
     getAllStudents,
     deleteStudent,
     changeStudentStatus,
 } from "../../../api/adminStudentApi";
+import {
+    exportToExcel,
+    exportToPdf,
+    type ExportSection,
+} from "../../../utils/adminExport";
+
+interface Student {
+    id: string;
+    full_name: string;
+    email: string;
+    is_email_verified: boolean;
+    is_active: boolean;
+}
 
 const AdminStudents = () => {
-    const [students, setStudents] = useState<any[]>([]);
+    const [students, setStudents] = useState<Student[]>([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState("");
 
@@ -80,7 +93,7 @@ const AdminStudents = () => {
         loadStudents();
     };
 
-    const handleExport = () => {
+    const handleExport = async (format: "pdf" | "excel") => {
         if (filteredStudents.length === 0) {
             Swal.fire({
                 icon: "warning",
@@ -90,38 +103,60 @@ const AdminStudents = () => {
             return;
         }
 
-        const headers = [
-            "Name",
-            "Email",
-            "Verified",
-            "Status",
+        const sections: ExportSection[] = [
+            {
+                name: "Summary",
+                headers: ["Metric", "Value"],
+                rows: [
+                    ["Students in export", filteredStudents.length],
+                    [
+                        "Active students",
+                        filteredStudents.filter((student) => student.is_active).length,
+                    ],
+                    [
+                        "Inactive students",
+                        filteredStudents.filter((student) => !student.is_active).length,
+                    ],
+                    [
+                        "Verified students",
+                        filteredStudents.filter((student) => student.is_email_verified).length,
+                    ],
+                    [
+                        "Pending verification",
+                        filteredStudents.filter((student) => !student.is_email_verified).length,
+                    ],
+                    ["Search filter", search.trim() || "None"],
+                ],
+            },
+            {
+                name: "Students",
+                headers: ["Name", "Email", "Verification", "Status"],
+                rows: filteredStudents.map((student) => [
+                    student.full_name,
+                    student.email,
+                    student.is_email_verified ? "Verified" : "Pending",
+                    student.is_active ? "Active" : "Inactive",
+                ]),
+            },
         ];
 
-        const rows = filteredStudents.map((student) => [
-            student.full_name,
-            student.email,
-            student.is_email_verified ? "Verified" : "Pending",
-            student.is_active ? "Active" : "Inactive",
-        ]);
-
-        const csvContent = [
-            headers,
-            ...rows,
-        ]
-            .map((e) => e.join(","))
-            .join("\n");
-
-        const blob = new Blob(
-            [csvContent],
-            {
-                type: "text/csv;charset=utf-8;",
+        try {
+            const filename = `learnyfy-students-${new Date()
+                .toISOString()
+                .slice(0, 10)}`;
+            if (format === "pdf") {
+                await exportToPdf(filename, "LearnyFy Student Report", sections);
+            } else {
+                await exportToExcel(filename, sections);
             }
-        );
-
-        saveAs(
-            blob,
-            `LearnyFy_Students_${new Date().toLocaleDateString()}.csv`
-        );
+        } catch (exportError) {
+            console.error("Failed to export student report:", exportError);
+            void Swal.fire({
+                icon: "error",
+                title: "Export failed",
+                text: "The student report could not be generated. Please try again.",
+            });
+        }
     };
 
     const handleStatus = async (id: string) => {
@@ -229,13 +264,24 @@ const AdminStudents = () => {
 
                 </div>
 
-                <button
-                    onClick={handleExport}
-                    className="flex items-center gap-2 rounded-xl bg-purple-600 px-5 py-3 text-white hover:bg-purple-700"
-                >
-                    <FaDownload />
-                    Export
-                </button>
+                <div className="flex gap-2">
+                    <button
+                        type="button"
+                        onClick={() => handleExport("pdf")}
+                        className="flex items-center gap-2 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-200 transition hover:bg-red-500/20"
+                    >
+                        <FaFilePdf aria-hidden="true" />
+                        PDF
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => handleExport("excel")}
+                        className="flex items-center gap-2 rounded-xl border border-green-400/20 bg-green-500/10 px-4 py-3 text-sm font-semibold text-green-200 transition hover:bg-green-500/20"
+                    >
+                        <FaFileExcel aria-hidden="true" />
+                        Excel
+                    </button>
+                </div>
 
             </div>
             <div className="overflow-hidden rounded-2xl border border-white/10">

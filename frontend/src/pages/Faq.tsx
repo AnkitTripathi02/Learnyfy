@@ -27,7 +27,7 @@ const faqData = [
   {
     question: "Can I get a refund?",
     answer:
-      "Refund requests are accepted according to our refund policy. Please contact our support team for assistance.",
+      "You can request a full refund from Payments & refunds within 7 days of purchase. Your course access stays active while the admin reviews the request; access is revoked after the payment gateway accepts an approved refund.",
   },
   {
     question: "Can I download videos?",
@@ -37,7 +37,7 @@ const faqData = [
   {
     question: "How can I contact support?",
     answer:
-      "You can reach us using the Contact section on the homepage or email us at support@learnyfy.com.",
+      "Use the Contact page to send a message directly to the LearnyFy support team.",
   },
   {
     question: "Are new courses added regularly?",

@@ -6,17 +6,26 @@ import {
   FaLock,
   FaUser,
 } from "react-icons/fa";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
-import { signup, verifySignupOtp } from "../../api/authApi";
+import { signup } from "../../api/authApi";
 import GoogleAuthButton from "./GoogleAuthButton";
 
 interface SignupFormProps {
   onLogin: () => void;
+  initialEmail?: string;
+  initialNotice?: string;
 }
 
-const SignupForm = ({ onLogin }: SignupFormProps) => {
+const SignupForm = ({
+  onLogin,
+  initialEmail = "",
+  initialNotice = "",
+}: SignupFormProps) => {
+  const navigate = useNavigate();
   const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [acceptTerms, setAcceptTerms] = useState(false);
@@ -124,80 +133,28 @@ const SignupForm = ({ onLogin }: SignupFormProps) => {
 
       await signup({
         full_name: fullName,
-        email,
+        email: email.trim().toLowerCase(),
         password,
       });
       Swal.close();
 
-      const otpResult = await Swal.fire({
-        icon: "info",
-        title: "Verify your email",
-        text: "Enter the 6-digit OTP sent to your email. Your account is created only after verification.",
-        input: "text",
-        inputAttributes: {
-          inputmode: "numeric",
-          maxlength: "6",
-          pattern: "[0-9]{6}",
-          autocomplete: "one-time-code",
-        },
-        inputPlaceholder: "6-digit OTP",
-        showCancelButton: true,
-        confirmButtonText: "Verify OTP",
-        cancelButtonText: "Later",
-        confirmButtonColor: "#8b5cf6",
-        cancelButtonColor: "#374151",
-        background: "#161122",
-        color: "#ffffff",
-        preConfirm: (otp) => {
-          if (!/^\d{6}$/.test(otp || "")) {
-            Swal.showValidationMessage("Enter a valid 6-digit OTP.");
-            return false;
-          }
-          return otp;
-        },
-      });
-
-      if (otpResult.isConfirmed) {
-        try {
-          await verifySignupOtp(email, otpResult.value);
-          await Swal.fire({
-            icon: "success",
-            title: "Email verified",
-            text: "Your Learnyfy account is now verified.",
-            background: "#161122",
-            color: "#ffffff",
-            confirmButtonColor: "#8b5cf6",
-          });
-        } catch (error: any) {
-          await Swal.fire({
-            icon: "error",
-            title: "Verification failed",
-            text: error?.response?.data?.message || "Incorrect or expired OTP.",
-            background: "#161122",
-            color: "#ffffff",
-            confirmButtonColor: "#ef4444",
-          });
-        }
-      } else {
-        await Swal.fire({
-          icon: "info",
-          title: "Signup is pending",
-          text: "Your account has not been created. Log in with the same email to request a new OTP.",
-          background: "#161122",
-          color: "#ffffff",
-          confirmButtonColor: "#8b5cf6",
-        });
-      }
-
-      onLogin();
-    } catch (error: any) {
+      const normalizedEmail = email.trim().toLowerCase();
+      const sentAt = Date.now();
+      sessionStorage.setItem("pendingSignupEmail", normalizedEmail);
+      sessionStorage.setItem("pendingSignupOtpExpiresAt", String(sentAt + 10 * 60 * 1000));
+      sessionStorage.setItem("pendingSignupOtpAttempts", "0");
+      sessionStorage.setItem("pendingSignupOtpResendAt", String(sentAt + 30 * 1000));
+      navigate("/verify-otp", { state: { email: normalizedEmail } });
+    } catch (error: unknown) {
       Swal.close();
 
-      const message =
-        error?.response?.data?.message ||
-        error?.response?.data?.detail ||
-        error?.message ||
-        "Something went wrong while creating your account.";
+      const message = axios.isAxiosError<{ message?: string; detail?: string }>(error)
+        ? error.response?.data?.message
+          || error.response?.data?.detail
+          || "Something went wrong while creating your account."
+        : error instanceof Error
+          ? error.message
+          : "Something went wrong while creating your account.";
 
       await Swal.fire({
         icon: "error",
@@ -223,6 +180,11 @@ const SignupForm = ({ onLogin }: SignupFormProps) => {
         <p className="mt-2 text-sm leading-6 text-slate-400">
           Join Learnyfy and start your learning journey today.
         </p>
+        {initialNotice && (
+          <p role="status" className="mt-3 rounded-lg border border-amber-300/20 bg-amber-300/10 px-3 py-2 text-sm text-amber-200">
+            {initialNotice}
+          </p>
+        )}
       </div>
 
       <div className="space-y-3.5">
@@ -296,16 +258,18 @@ const SignupForm = ({ onLogin }: SignupFormProps) => {
             className="mt-1 h-4 w-4 accent-purple-500"
           />
           <span>
-            I agree to the Terms & Conditions and Privacy Policy.
+            I agree to the Terms & Conditions
           </span>
         </label>
 
         <button
           type="button"
           onClick={handleSignup}
-          disabled={loading}
-          className={`w-full rounded-xl bg-[#7954b8] px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-black/20 transition duration-200 hover:bg-[#8964c8] ${
-            loading ? "cursor-not-allowed opacity-70" : "hover:scale-[1.01]"
+          disabled={loading || !acceptTerms}
+          className={`w-full rounded-xl bg-[#7954b8] px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-black/20 transition duration-200 ${
+            loading || !acceptTerms
+              ? "cursor-not-allowed opacity-60"
+              : "hover:scale-[1.01] hover:bg-[#8964c8]"
           }`}
         >
           {loading ? "Creating account..." : "Create Account →"}

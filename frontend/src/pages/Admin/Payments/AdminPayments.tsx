@@ -108,6 +108,12 @@ const AdminPayments = () => {
       case "failed":
         return "bg-red-500/15 text-red-400 border border-red-500/25";
 
+      case "refund_pending":
+        return "bg-yellow-500/15 text-yellow-300 border border-yellow-500/25";
+
+      case "refunded":
+        return "bg-slate-500/15 text-slate-300 border border-slate-500/25";
+
       default:
         return "bg-white/10 text-white/60 border border-white/10";
     }
@@ -122,6 +128,8 @@ const AdminPayments = () => {
     ) {
       return "Pending";
     }
+
+    if (normalizedStatus === "refund_pending") return "Refund processing";
 
     return (
       status.charAt(0).toUpperCase() +
@@ -318,6 +326,14 @@ const AdminPayments = () => {
               className="bg-[#222133] text-white"
             >
               Failed
+            </option>
+
+            <option value="refund_pending" className="bg-[#222133] text-white">
+              Refund Processing
+            </option>
+
+            <option value="refunded" className="bg-[#222133] text-white">
+              Refunded
             </option>
           </select>
 

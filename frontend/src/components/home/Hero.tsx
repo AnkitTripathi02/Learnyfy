@@ -6,6 +6,16 @@ import {
 } from "react-icons/fa";
 import HeroSearch from "./HeroSearch";
 
+const HERO_IMAGE_BASE =
+  "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=65";
+
+const HERO_IMAGE_SRC_SET = [
+  `${HERO_IMAGE_BASE}&w=480 480w`,
+  `${HERO_IMAGE_BASE}&w=768 768w`,
+  `${HERO_IMAGE_BASE}&w=960 960w`,
+  `${HERO_IMAGE_BASE}&w=1200 1200w`,
+].join(", ");
+
 const Hero = () => {
   return (
     <section
@@ -113,10 +123,13 @@ const Hero = () => {
         <div className="hidden w-1/2 justify-center lg:flex">
 
           <img
-            src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=75"
+            src={`${HERO_IMAGE_BASE}&w=960`}
+            srcSet={HERO_IMAGE_SRC_SET}
+            sizes="(min-width: 1280px) 576px, (min-width: 1024px) 50vw, 100vw"
             alt="Learning"
-            width="900"
+            width="960"
             height="600"
+            fetchPriority="high"
             loading="eager"
             decoding="async"
             className="aspect-[3/2] w-full max-w-xl rounded-3xl object-cover shadow-2xl"

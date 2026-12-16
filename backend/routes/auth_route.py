@@ -111,8 +111,16 @@ def verify_email_endpoint(
     request: VerifyEmailRequest,
     db: Session = Depends(get_db),
 ):
-    verify_email(db, request.token)
-    return success_response(message="Email verified successfully.")
+    confirmation_email_sent = verify_email(db, request.token)
+    message = (
+        "Email verified successfully."
+        if confirmation_email_sent
+        else "Email verified successfully, but the confirmation email could not be sent."
+    )
+    return success_response(
+        message=message,
+        data={"confirmation_email_sent": confirmation_email_sent},
+    )
 
 
 @router.post("/send-signup-otp")
@@ -129,5 +137,13 @@ def verify_signup_otp_endpoint(
     request: VerifyOtpRequest,
     db: Session = Depends(get_db),
 ):
-    verify_signup_otp(db, request.email, request.otp)
-    return success_response(message="Email verified successfully.")
+    confirmation_email_sent = verify_signup_otp(db, request.email, request.otp)
+    message = (
+        "Email verified successfully."
+        if confirmation_email_sent is not False
+        else "Email verified successfully, but the confirmation email could not be sent."
+    )
+    return success_response(
+        message=message,
+        data={"confirmation_email_sent": confirmation_email_sent},
+    )

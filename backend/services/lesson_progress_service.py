@@ -7,8 +7,9 @@ from models.lesson_progress_model import LessonProgress
 from models.lesson_model import Lesson
 from models.course_model import Course
 from models.module_model import Module
+from models.user_model import User
 from models.enrollment_model import Enrollment
-from services.notification_service import create_notification
+from services.notification_service import create_notification, notify_admins
 
 
 def _require_lesson_access(
@@ -206,6 +207,13 @@ def mark_lesson_completed(
             user_id,
             "Lesson completed",
             f'You completed "{lesson.title}" in {course.title}.',
+            "success",
+        )
+        learner = db.query(User).filter(User.id == user_id).first()
+        notify_admins(
+            db,
+            "Lesson completed",
+            f"{learner.full_name if learner else 'A learner'} completed {lesson.title} in {course.title}.",
             "success",
         )
 
