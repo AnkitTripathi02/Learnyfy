@@ -60,7 +60,7 @@ const Categories = () => {
   return (
     <section
       id="categories"
-      className="bg-gradient-to-b from-indigo-50 via-white to-violet-50 py-20"
+      className="home-content-section bg-gradient-to-b from-indigo-50 via-white to-violet-50 py-20"
     >
       <div className="mx-auto max-w-7xl px-6">
 

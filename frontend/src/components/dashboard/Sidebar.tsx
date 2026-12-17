@@ -1,5 +1,4 @@
 import {
-  FaBookOpen,
   FaHome,
   FaGraduationCap,
   FaSignOutAlt,
@@ -15,6 +14,7 @@ import {
   FaKey,
   FaUndo,
 } from "react-icons/fa";
+import logo from "../../images/logo.png";
 
 import { useNavigate, useLocation } from "react-router-dom";
 import { Dispatch, SetStateAction } from "react";
@@ -250,6 +250,7 @@ const Sidebar = ({
   return (
     <aside
       className={`
+        dashboard-app-sidebar
         relative
         bg-[#141222]
         border-r
@@ -277,16 +278,31 @@ const Sidebar = ({
           ${collapsed ? "justify-center" : "px-6"}
         `}
       >
-        <div
+        <button
+          type="button"
+          onClick={() => navigate(isAdmin ? "/admin/dashboard" : "/dashboard")}
+          aria-label="Go to dashboard"
           className={`
             flex
             items-center
+            rounded-xl
+            text-left
+            transition
+            hover:opacity-90
+            focus-visible:outline
+            focus-visible:outline-2
+            focus-visible:outline-offset-2
+            focus-visible:outline-purple-400
             ${collapsed ? "" : "gap-3"}
           `}
         >
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 shadow-lg">
-            <FaBookOpen className="text-xl text-white" />
-          </div>
+          <img
+            src={logo}
+            alt="LearnyFy"
+            width={56}
+            height={56}
+            className="h-14 w-14 shrink-0 rounded-xl object-contain drop-shadow-md"
+          />
 
           {!collapsed && (
             <div>
@@ -299,7 +315,7 @@ const Sidebar = ({
               </p>
             </div>
           )}
-        </div>
+        </button>
       </div>
 
       {/* =========================
@@ -388,7 +404,7 @@ const Sidebar = ({
           LOGOUT
       ========================= */}
 
-      <div className="border-t border-white/10 p-2">
+      <div className="dashboard-app-footer border-t border-white/10 p-2">
         <button
           onClick={handleLogout}
           title={collapsed ? "Logout" : ""}

@@ -13,7 +13,7 @@ const Home = () => {
     <>
       <Navbar />
 
-      <main className="pt-16">
+      <main className="home-page pt-16">
 
         {/* Hero */}
         <section>
@@ -33,7 +33,7 @@ const Home = () => {
         {/* About */}
         <section
           id="about"
-          className="scroll-mt-24 space-y-10"
+          className="home-about-section scroll-mt-24"
         >
           <WhyChooseUs />
           <Testimonials />

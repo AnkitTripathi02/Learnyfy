@@ -4,6 +4,7 @@ import { getMyProfile } from "../api/profileApi";
 import DashboardCard from "../components/dashboard/DashboardCard";
 import ProgressCard from "../components/dashboard/ProgressCard";
 import ActivityCard from "../components/dashboard/ActivityCard";
+import LearningEngagementSection from "../components/dashboard/LearningEngagementSection";
 import { getDashboardStats } from "../api/dashboardApi";
 
 import {
@@ -241,6 +242,8 @@ const handleContinueLearning = () => {
                 </button>
 
             </section>
+
+            <LearningEngagementSection />
 
         </div>
     );

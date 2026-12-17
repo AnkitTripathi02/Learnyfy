@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
-import { FaGraduationCap } from "react-icons/fa";
+import logo from "../../images/logo.png";
 
 const Footer = () => {
   return (
     <footer
       id="site-footer"
-      className="bg-[#0f172a] text-gray-400"
+      className="home-footer bg-[#0f172a] text-gray-400"
     >
       <div className="mx-auto max-w-7xl px-6 py-16">
 
@@ -15,7 +15,14 @@ const Footer = () => {
           {/* Logo */}
           <div>
             <div className="flex items-center gap-3">
-              <FaGraduationCap className="text-4xl text-indigo-500" />
+              <img
+                src={logo}
+                alt=""
+                aria-hidden="true"
+                width={48}
+                height={48}
+                className="h-12 w-12 object-contain"
+              />
 
               <h2 className="text-3xl font-bold text-white">
                 LearnyFy

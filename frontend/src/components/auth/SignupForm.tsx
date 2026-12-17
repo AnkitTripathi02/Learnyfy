@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import { signup } from "../../api/authApi";
 import GoogleAuthButton from "./GoogleAuthButton";
+import { isValidFullName, normalizeFullName } from "../../utils/fullName";
 
 interface SignupFormProps {
   onLogin: () => void;
@@ -35,12 +36,29 @@ const SignupForm = ({
 
   const handleSignup = async () => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const normalizedFullName = normalizeFullName(fullName);
 
-    if (!fullName.trim()) {
+    if (!normalizedFullName) {
       await Swal.fire({
         icon: "warning",
         title: "Full name required",
         text: "Please enter your full name.",
+        background: "#161122",
+        color: "#ffffff",
+        confirmButtonColor: "#8b5cf6",
+        customClass: {
+          popup: "rounded-3xl",
+          confirmButton: "rounded-xl px-6 py-3",
+        },
+      });
+      return;
+    }
+
+    if (!isValidFullName(normalizedFullName)) {
+      await Swal.fire({
+        icon: "warning",
+        title: "Invalid full name",
+        text: "Use 3 to 50 letters, spaces, apostrophes, or hyphens.",
         background: "#161122",
         color: "#ffffff",
         confirmButtonColor: "#8b5cf6",
@@ -132,7 +150,7 @@ const SignupForm = ({
       });
 
       await signup({
-        full_name: fullName,
+        full_name: normalizedFullName,
         email: email.trim().toLowerCase(),
         password,
       });
@@ -189,13 +207,17 @@ const SignupForm = ({
 
       <div className="space-y-3.5">
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-300">Full name</label>
+          <label htmlFor="signup-full-name" className="mb-2 block text-sm font-medium text-slate-300">Full name</label>
           <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3 transition focus-within:border-purple-300/60 focus-within:ring-2 focus-within:ring-purple-300/10">
             <FaUser className="text-slate-400" />
             <input
+              id="signup-full-name"
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
+              maxLength={50}
+              autoComplete="name"
+              required
               placeholder="Enter your full name"
               className="w-full bg-transparent py-3 text-sm text-white outline-none placeholder:text-slate-500"
             />

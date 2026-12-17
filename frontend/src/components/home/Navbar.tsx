@@ -7,7 +7,6 @@ import {
 import { lazy, Suspense, useEffect, useState } from "react";
 
 import {
-  FaGraduationCap,
   FaChevronDown,
   FaUserCircle,
   FaTachometerAlt,
@@ -17,6 +16,7 @@ import {
 import { useTranslation } from "react-i18next";
 
 import { getMyProfile } from "../../api/profileApi";
+import logo from "../../images/logo.png";
 
 const Profile = lazy(() => import("../../pages/Profile"));
 
@@ -348,6 +348,7 @@ const Navbar = () => {
         right-0
         top-0
         z-50
+        home-navbar
         border-b
         border-white/10
         bg-[#090817]/90
@@ -385,8 +386,13 @@ const Navbar = () => {
             hover:text-indigo-400
           "
           >
-            <FaGraduationCap
-              className="text-3xl"
+            <img
+              src={logo}
+              alt=""
+              aria-hidden="true"
+              width={36}
+              height={36}
+              className="h-9 w-9 object-contain"
             />
 
             <span>LearnyFy</span>

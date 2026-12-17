@@ -46,6 +46,9 @@ const CourseDetails = () => {
 
     const user = JSON.parse(localStorage.getItem("user") || "{}");
     const isAdmin = user.role === "admin";
+    const isAuthenticated = Boolean(
+        localStorage.getItem("token") || localStorage.getItem("access_token"),
+    );
 
     const [course, setCourse] = useState<any>(null);
     const [loading, setLoading] = useState(true);
@@ -1080,7 +1083,9 @@ const CourseDetails = () => {
                 <div className="mt-8 rounded-2xl border border-[#2c2545] bg-[#161122] p-8">
                     <div className="flex items-center justify-between">
                         <h2 className="text-2xl font-bold">Reviews</h2>
-                        <button onClick={handleAddReview} className="rounded-lg bg-yellow-500 px-4 py-2 font-semibold text-black">Write review</button>
+                        {isAuthenticated && (
+                            <button onClick={handleAddReview} className="rounded-lg bg-yellow-500 px-4 py-2 font-semibold text-black">Write review</button>
+                        )}
                     </div>
                     {reviews.reviews.length === 0 ? (
                         <p className="mt-5 text-gray-400">No reviews yet. Be the first to review this course.</p>

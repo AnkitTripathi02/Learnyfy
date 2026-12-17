@@ -248,7 +248,7 @@ const Navbar = ({
 
   return (
     <>
-      <header className="relative flex h-24 items-center justify-between border-b border-white/10 bg-[#141222] px-8">
+      <header className="dashboard-app-navbar relative flex h-24 items-center justify-between border-b border-white/10 bg-[#141222] px-8">
 
         {/* ======================================
             LEFT
@@ -372,6 +372,7 @@ const Navbar = ({
               {unreadCount > 0 && (
                 <span
                   className="
+                    dashboard-navbar-popover
                     absolute
                     -right-1
                     -top-1
@@ -670,6 +671,7 @@ const Navbar = ({
               setOpenProfile(true)
             }
             className="
+              dashboard-user-trigger
               flex
               cursor-pointer
               items-center
@@ -677,7 +679,7 @@ const Navbar = ({
               rounded-xl
               p-2
               transition
-              hover:bg-[#1b1a2b]
+              hover:bg-white/10
             "
           >
 

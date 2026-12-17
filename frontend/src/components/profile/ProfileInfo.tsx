@@ -11,6 +11,7 @@ import { useState } from "react";
 import Swal from "sweetalert2";
 
 import { updateMyProfile } from "../../api/profileApi";
+import { isValidFullName, normalizeFullName } from "../../utils/fullName";
 
 interface Props {
   user: any;
@@ -31,11 +32,22 @@ const ProfileInfo = ({ user, initials }: Props) => {
   const [loading, setLoading] = useState(false);
 
   const handleUpdate = async () => {
-    if (!fullName.trim()) {
+    const normalizedFullName = normalizeFullName(fullName);
+    if (!normalizedFullName) {
       Swal.fire({
         icon: "warning",
         title: "Full Name Required",
         text: "Please enter your full name.",
+      });
+
+      return;
+    }
+
+    if (!isValidFullName(normalizedFullName)) {
+      Swal.fire({
+        icon: "warning",
+        title: "Invalid Full Name",
+        text: "Use 3 to 50 letters, spaces, apostrophes, or hyphens.",
       });
 
       return;
@@ -55,7 +67,7 @@ const ProfileInfo = ({ user, initials }: Props) => {
       setLoading(true);
 
       const response = await updateMyProfile({
-        full_name: fullName.trim(),
+        full_name: normalizedFullName,
         email: email.trim(),
       });
 
@@ -142,6 +154,8 @@ const ProfileInfo = ({ user, initials }: Props) => {
                 onChange={(e) =>
                   setFullName(e.target.value)
                 }
+                maxLength={50}
+                autoComplete="name"
                 className="mt-1 w-full rounded-lg border border-white/10 bg-[#111021] px-3 py-2 text-sm text-white outline-none focus:border-purple-500"
               />
             ) : (

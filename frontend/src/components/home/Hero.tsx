@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FaUsers,
@@ -5,6 +6,8 @@ import {
   FaAward,
 } from "react-icons/fa";
 import HeroSearch from "./HeroSearch";
+import { getSiteStats } from "../../api/siteStatsApi";
+import type { SiteStats } from "../../api/siteStatsApi";
 
 const HERO_IMAGE_BASE =
   "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=65";
@@ -17,17 +20,45 @@ const HERO_IMAGE_SRC_SET = [
 ].join(", ");
 
 const Hero = () => {
+  const [stats, setStats] = useState<SiteStats | null>(null);
+  const [statsError, setStatsError] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    getSiteStats()
+      .then((siteStats) => {
+        if (active) setStats(siteStats);
+      })
+      .catch((error: unknown) => {
+        console.error("Failed to load homepage statistics:", error);
+        if (active) setStatsError(true);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const formatCount = (count: number | undefined) =>
+    count === undefined
+      ? "—"
+      : `${new Intl.NumberFormat("en", {
+          notation: "compact",
+          maximumFractionDigits: 1,
+        }).format(count)}+`;
+
   return (
     <section
       id="home"
-      className="bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-500 text-white"
+      className="home-hero hero-banner bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-500 text-white"
     >
       <div className="mx-auto flex min-h-[100vh] max-w-7xl items-center px-6 py-24">
 
         {/* Left */}
         <div className="w-full lg:w-1/2">
 
-          <span className="rounded-full bg-white/20 px-4 py-2 text-sm font-semibold">
+          <span className="home-hero-badge rounded-full bg-white/20 px-4 py-2 text-sm font-semibold">
             🚀 India's #1 Learning Platform
           </span>
 
@@ -60,7 +91,7 @@ const Hero = () => {
 
             <Link
               to="/login"
-              className="rounded-xl border border-white px-8 py-4 font-semibold transition hover:bg-white hover:text-indigo-700"
+              className="home-hero-secondary rounded-xl border border-white px-8 py-4 font-semibold transition hover:bg-white hover:text-indigo-700"
             >
               Start Learning
             </Link>
@@ -72,12 +103,12 @@ const Hero = () => {
           <div className="mt-14 flex flex-wrap gap-5">
             <h2 className="sr-only">Learnyfy at a glance</h2>
 
-            <div className="flex items-center gap-3 rounded-xl bg-white/10 p-5 backdrop-blur">
+            <div className="home-hero-stat flex items-center gap-3 rounded-xl bg-white/10 p-5 backdrop-blur">
               <FaUsers className="text-3xl" />
 
               <div>
                 <h3 className="text-2xl font-bold">
-                  10K+
+                  {formatCount(stats?.total_students)}
                 </h3>
 
                 <p className="text-indigo-100">
@@ -86,12 +117,12 @@ const Hero = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-xl bg-white/10 p-5 backdrop-blur">
+            <div className="home-hero-stat flex items-center gap-3 rounded-xl bg-white/10 p-5 backdrop-blur">
               <FaBookOpen className="text-3xl" />
 
               <div>
                 <h3 className="text-2xl font-bold">
-                  150+
+                  {formatCount(stats?.total_courses)}
                 </h3>
 
                 <p className="text-indigo-100">
@@ -100,7 +131,7 @@ const Hero = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-xl bg-white/10 p-5 backdrop-blur">
+            <div className="home-hero-stat flex items-center gap-3 rounded-xl bg-white/10 p-5 backdrop-blur">
               <FaAward className="text-3xl" />
 
               <div>
@@ -115,6 +146,11 @@ const Hero = () => {
             </div>
 
           </div>
+          {statsError && (
+            <p className="mt-3 text-sm text-indigo-100">
+              Live platform statistics are temporarily unavailable.
+            </p>
+          )}
 
         </div>
 

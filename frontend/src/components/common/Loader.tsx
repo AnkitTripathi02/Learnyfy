@@ -1,4 +1,4 @@
-import { FaBookOpen } from "react-icons/fa";
+import logo from "../../images/logo.png";
 
 interface LoaderProps {
   images?: string[];
@@ -70,7 +70,14 @@ const Loader = ({ images = [] }: LoaderProps) => {
             animate-pulse
           "
         >
-          <FaBookOpen size={48} className="text-white" />
+          <img
+            src={logo}
+            alt=""
+            aria-hidden="true"
+            width={72}
+            height={72}
+            className="h-[4.5rem] w-[4.5rem] object-contain drop-shadow-lg"
+          />
         </div>
 
         <h1 className="mt-12 text-4xl font-bold tracking-wide text-white">

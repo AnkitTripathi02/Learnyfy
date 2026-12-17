@@ -233,7 +233,7 @@ def google_login_user(db: Session, access_token: str):
 
     if not user:
         user = User(
-            full_name=(identity.get("name") or normalized_email.split("@")[0])[:100],
+            full_name=(identity.get("name") or normalized_email.split("@")[0])[:50],
             email=normalized_email,
             role="student",
             password=hash_password(token_urlsafe(32)),

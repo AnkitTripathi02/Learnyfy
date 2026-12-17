@@ -274,6 +274,7 @@ const FloatingCourses = () => {
         <section
             ref={sectionRef}
             className="
+                home-content-section
                 relative
                 overflow-hidden
                 bg-gradient-to-b

@@ -183,11 +183,14 @@ def mark_lesson_completed(
     )
 
     already_completed = bool(progress and progress.is_completed)
+    completed_at = datetime.now(timezone.utc).replace(tzinfo=None)
 
     if progress:
 
         progress.is_completed = True
-        progress.completed_at = datetime.utcnow()
+        progress.updated_at = completed_at
+        if not already_completed or progress.completed_at is None:
+            progress.completed_at = completed_at
 
     else:
 
@@ -196,7 +199,7 @@ def mark_lesson_completed(
             course_id=course_id,
             lesson_id=lesson_id,
             is_completed=True,
-            completed_at=datetime.utcnow(),
+            completed_at=completed_at,
         )
 
         db.add(progress)

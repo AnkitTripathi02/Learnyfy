@@ -1,12 +1,19 @@
-from pydantic import BaseModel, EmailStr, Field, ConfigDict
+from pydantic import BaseModel, EmailStr, Field, ConfigDict, field_validator
 from typing import Optional
 from uuid import UUID
 
+from utils.validation import normalize_full_name
+
 
 class UserSignup(BaseModel):
-    full_name: str = Field(..., min_length=3, max_length=100)
+    full_name: str = Field(..., min_length=3, max_length=50)
     email: EmailStr
     password: str = Field(..., min_length=8, max_length=20)
+
+    @field_validator("full_name", mode="before")
+    @classmethod
+    def validate_full_name(cls, value: str) -> str:
+        return normalize_full_name(value)
 
 
 class UserLogin(BaseModel):

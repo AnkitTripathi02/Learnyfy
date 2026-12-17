@@ -37,8 +37,14 @@ export const requestEmailVerification = async (email: string) => {
   return response.data;
 };
 
+export interface EmailVerificationResponse {
+  success: boolean;
+  message: string;
+  data: { confirmation_email_sent: boolean | null };
+}
+
 export const verifyEmail = async (token: string) => {
-  const response = await axiosInstance.post("/auth/verify-email", { token });
+  const response = await axiosInstance.post<EmailVerificationResponse>("/auth/verify-email", { token });
   return response.data;
 };
 

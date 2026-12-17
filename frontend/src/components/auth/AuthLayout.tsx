@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaArrowLeft } from "react-icons/fa";
 import Background from "../../assets/Background.png";
+import logo from "../../images/logo.png";
 
 interface AuthLayoutProps {
   children: ReactNode;
@@ -34,9 +35,14 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
             <aside className="relative hidden min-w-0 overflow-hidden border-r border-white/10 bg-black/10 p-8 lg:flex lg:flex-col lg:justify-between xl:p-12">
               <div>
                 <div className="mb-12 inline-flex items-center gap-3 text-sm font-medium text-slate-200">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5">
-                    <span className="h-2 w-2 rounded-full bg-purple-300" />
-                  </span>
+                  <img
+                    src={logo}
+                    alt=""
+                    aria-hidden="true"
+                    width={36}
+                    height={36}
+                    className="h-9 w-9 object-contain"
+                  />
                   Learnyfy
                 </div>
 

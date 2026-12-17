@@ -12,6 +12,7 @@ from models.module_model import Module
 from models.lesson_model import Lesson
 from models.enrollment_model import Enrollment
 from models.lesson_progress_model import LessonProgress
+from models.learning_engagement_model import StudentLearningGoal, UserBadge
 from models.payment_model import Payment
 from models.notification_model import UserNotification
 from models.password_reset_model import PasswordResetToken
@@ -55,6 +56,7 @@ from routes.coupon_route import router as coupon_router
 from routes.lesson_learning_route import router as lesson_learning_router
 from routes.refund_route import router as refund_router
 from routes.admin_access_route import router as admin_access_router
+from routes.site_stats_route import router as site_stats_router
 
 from middlewares.logging import log_requests
 from utils.exceptions import AppException
@@ -175,6 +177,12 @@ app.include_router(
 app.include_router(
     user_router,
     prefix="/api"
+)
+
+app.include_router(
+    site_stats_router,
+    prefix="/api/site-stats",
+    tags=["Site Statistics"],
 )
 
 

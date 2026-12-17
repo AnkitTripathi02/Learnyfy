@@ -73,9 +73,9 @@ const handleSearch = async () => {
 
   return (
 
-    <div className="rounded-2xl p-2 shadow-2xl">
+    <div className="home-hero-search rounded-2xl border p-2 shadow-xl backdrop-blur-md">
 
-      <div className="gap-2 flex w-full">
+      <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto]">
 
 
         <input
@@ -84,7 +84,7 @@ const handleSearch = async () => {
           placeholder="Search Course..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className=" rounded-xl border w-1/2 border-gray-300 px-4 py-3 text-gray-800 placeholder-gray-500 outline-none focus:border-indigo-500"
+          className="home-hero-search-control min-w-0 w-full rounded-xl border px-4 py-3 text-sm outline-none transition focus:ring-4 focus:ring-indigo-500/15"
         />
 
 
@@ -92,7 +92,7 @@ const handleSearch = async () => {
           aria-label="Filter by course category"
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="rounded-xl border w-1/2 border-gray-300 bg-white px-0.5 py-3 text-gray-800 outline-none"
+          className="home-hero-search-control min-w-0 w-full rounded-xl border px-3 py-3 text-sm outline-none transition focus:ring-4 focus:ring-indigo-500/15"
         >
           <option value="">
             Select
@@ -121,7 +121,7 @@ const handleSearch = async () => {
           aria-label="Filter by course price"
           value={price}
           onChange={(e) => setPrice(e.target.value)}
-          className="rounded-xl border border-gray-300 bg-white px-0.5 py-3 text-gray-800 outline-none"
+          className="home-hero-search-control min-w-0 w-full rounded-xl border px-3 py-3 text-sm outline-none transition focus:ring-4 focus:ring-indigo-500/15"
         >
           <option value="">
             Select
@@ -146,7 +146,7 @@ const handleSearch = async () => {
         <button
           type="button"
           onClick={handleSearch}
-          className="flex items-center justify-center gap-2 rounded-xl bg-green-700 px-6 py-3 text-white hover:bg-green-800"
+          className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:from-indigo-500 hover:to-violet-500 hover:shadow-lg sm:col-span-2 lg:col-span-1"
         >
 
           <FaSearch />

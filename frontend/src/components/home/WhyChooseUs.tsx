@@ -34,7 +34,7 @@ const features = [
 
 const WhyChooseUs = () => {
   return (
-    <div className="bg-white px-6 py-16 sm:px-12">
+    <div className="home-content-section bg-white px-6 py-16 sm:px-12">
       <div className="text-center">
         <h2 className="text-4xl font-bold text-gray-800">
           Why Choose LearnyFy?

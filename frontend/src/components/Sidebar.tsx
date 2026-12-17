@@ -10,6 +10,7 @@ import {
   FaBars,
 } from "react-icons/fa";
 import { useTheme } from "../context/ThemeContext";
+import logo from "../images/logo.png";
 
 const Sidebar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -49,12 +50,19 @@ const Sidebar = () => {
       <div className="flex items-center justify-center py-5 border-b gap-4 border-white/10">
       
         
+          <img
+            src={logo}
+            alt=""
+            aria-hidden="true"
+            width={32}
+            height={32}
+            className="h-8 w-8 object-contain"
+          />
           {isOpen && (
             <h2 className="text-white font-bold text-xl">
-              LearnHub
+              LearnyFy
             </h2>
           )}
-       
 
         <button
           onClick={() => setIsOpen(!isOpen)}

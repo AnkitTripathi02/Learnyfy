@@ -194,7 +194,7 @@ const AdminDashboard = () => {
     ];
 
     return (
-        <div className="min-h-full space-y-3.5">
+        <div className="admin-dashboard min-h-full space-y-3.5">
 
             {/* =====================================================
           HEADER

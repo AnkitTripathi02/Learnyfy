@@ -50,11 +50,11 @@ extend: {
     "contact-glow": {
       "0%,100%": {
         opacity: "0.25",
-        transform: "scale(0.9)",
+        transform: "translate3d(0, 0, 0) scale(0.9)",
       },
       "50%": {
         opacity: "0.65",
-        transform: "scale(1.08)",
+        transform: "translate3d(12px, -8px, 0) scale(1.08)",
       },
     },
 
@@ -98,6 +98,15 @@ extend: {
       },
     },
 
+    "contact-underline": {
+      from: {
+        transform: "rotate(-2deg) scaleX(0)",
+      },
+      to: {
+        transform: "rotate(-2deg) scaleX(1)",
+      },
+    },
+
   },
 
   animation: {
@@ -110,6 +119,7 @@ extend: {
     "contact-trail": "contact-trail 2.4s linear infinite",
     "contact-shine": "contact-shine 4.5s ease-in-out infinite",
     "contact-enter": "contact-enter 800ms cubic-bezier(0.22, 1, 0.36, 1) both",
+    "contact-underline": "contact-underline 700ms cubic-bezier(0.22, 1, 0.36, 1) 350ms both",
   },
 },
 

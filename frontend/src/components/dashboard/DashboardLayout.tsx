@@ -9,7 +9,7 @@ const DashboardLayout = () => {
 
   return (
     <SearchProvider>
-      <div className="flex h-screen w-full overflow-hidden bg-[#090817]">
+      <div className="dashboard-app-shell flex h-screen w-full overflow-hidden bg-[#090817]">
 
         {/* ================= SIDEBAR ================= */}
         <div className="h-screen shrink-0">
@@ -31,7 +31,7 @@ const DashboardLayout = () => {
           </div>
 
           {/* ================= CONTENT ================= */}
-          <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-3">
+          <main className="dashboard-app-content min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-3">
             <Outlet />
           </main>
 

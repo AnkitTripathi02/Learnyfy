@@ -1,5 +1,6 @@
 from email.message import EmailMessage
 from html import escape
+from pathlib import Path
 import smtplib
 
 from config import (
@@ -73,8 +74,10 @@ def send_branded_email(
           <tr><td style="background:#171329;padding:20px 30px">
             <table role="presentation" cellspacing="0" cellpadding="0">
               <tr>
-                <td width="38" height="38" align="center" style="border:1px solid #66518d;border-radius:11px;background:#2a2140;color:#d8b8ff;font-size:20px;font-weight:700">L</td>
-                <td style="padding-left:12px;color:#fff;font-size:20px;font-weight:700">LearnyFy</td>
+                <td width="44" height="44" align="center" style="padding-right:12px">
+                  <img src="cid:learnyfy-logo" width="44" height="44" alt="LearnyFy" style="display:block;object-fit:contain">
+                </td>
+                <td style="color:#fff;font-size:20px;font-weight:700">LearnyFy</td>
               </tr>
             </table>
           </td></tr>
@@ -103,6 +106,30 @@ def send_branded_email(
         message["Reply-To"] = reply_to
     message.set_content(text_body)
     message.add_alternative(html_body, subtype="html")
+    html_part = message.get_payload()[-1]
+    logo_path = (
+        Path(__file__).resolve().parents[2]
+        / "frontend"
+        / "src"
+        / "images"
+        / "logo.png"
+    )
+    try:
+        logo_data = logo_path.read_bytes()
+    except OSError as exc:
+        raise AppException(
+            message="Email branding is unavailable. Please contact support.",
+            status_code=503,
+        ) from exc
+
+    html_part.add_related(
+        logo_data,
+        maintype="image",
+        subtype="png",
+        cid="<learnyfy-logo>",
+        disposition="inline",
+        filename="learnyfy-logo.png",
+    )
 
     try:
         with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=15) as server:
