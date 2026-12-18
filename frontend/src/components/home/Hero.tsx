@@ -62,7 +62,7 @@ const Hero = () => {
             🚀 India's #1 Learning Platform
           </span>
 
-          <h1 className="mt-8 text-5xl font-extrabold leading-tight md:text-6xl">
+          <h1 className="mt-8 text-5xl font-extrabold leading-tight text-slate-900 dark:text-white md:text-6xl">
             Master Programming
             <br />
             Build Your Career
@@ -103,7 +103,7 @@ const Hero = () => {
           <div className="mt-14 flex flex-wrap gap-5">
             <h2 className="sr-only">Learnyfy at a glance</h2>
 
-            <div className="home-hero-stat flex items-center gap-3 rounded-xl bg-white/10 p-5 backdrop-blur">
+            <div className="home-hero-stat flex items-center gap-3 rounded-xl bg-white/10 p-5 text-slate-900 dark:text-white backdrop-blur">
               <FaUsers className="text-3xl" />
 
               <div>
@@ -117,7 +117,7 @@ const Hero = () => {
               </div>
             </div>
 
-            <div className="home-hero-stat flex items-center gap-3 rounded-xl bg-white/10 p-5 backdrop-blur">
+            <div className="home-hero-stat flex items-center gap-3 rounded-xl bg-white/10 p-5 text-slate-900 dark:text-white backdrop-blur">
               <FaBookOpen className="text-3xl" />
 
               <div>
@@ -131,7 +131,7 @@ const Hero = () => {
               </div>
             </div>
 
-            <div className="home-hero-stat flex items-center gap-3 rounded-xl bg-white/10 p-5 backdrop-blur">
+            <div className="home-hero-stat flex items-center gap-3 rounded-xl bg-white/10 p-5 text-slate-900 dark:text-white backdrop-blur">
               <FaAward className="text-3xl" />
 
               <div>

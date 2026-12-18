@@ -56,7 +56,7 @@ const AdminDiscussions = () => {
     <div className="space-y-6 text-white">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="rounded-xl bg-indigo-500/15 p-3 text-xl text-indigo-300">
+          <span className="rounded-xl bg-blue-500/15 p-3 text-xl text-blue-300">
             <FaComments />
           </span>
           <div>
@@ -66,13 +66,13 @@ const AdminDiscussions = () => {
             </p>
           </div>
         </div>
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#161122] px-4 py-3 text-sm text-slate-300">
-          <FaFilter className="text-indigo-300" />
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#141f33] px-4 py-3 text-sm text-slate-300">
+          <FaFilter className="text-blue-300" />
           <input
             type="checkbox"
             checked={unansweredOnly}
             onChange={(event) => setUnansweredOnly(event.target.checked)}
-            className="accent-indigo-500"
+            className="accent-blue-500"
           />
           Unanswered only
         </label>
@@ -81,11 +81,11 @@ const AdminDiscussions = () => {
       {error && <p role="alert" className="rounded-xl bg-rose-500/10 p-4 text-sm text-rose-300">{error}</p>}
 
       {loading ? (
-        <div className="rounded-2xl border border-white/10 bg-[#161122] p-10 text-center text-sm text-slate-400">
+        <div className="rounded-2xl border border-white/10 bg-[#141f33] p-10 text-center text-sm text-slate-400">
           Loading discussions...
         </div>
       ) : threads.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/10 bg-[#161122] p-10 text-center">
+        <div className="rounded-2xl border border-dashed border-white/10 bg-[#141f33] p-10 text-center">
           <p className="font-semibold text-white">No discussions found</p>
           <p className="mt-1 text-sm text-slate-400">
             {unansweredOnly ? "All course questions have an instructor answer." : "Students have not posted any lesson questions yet."}
@@ -94,9 +94,9 @@ const AdminDiscussions = () => {
       ) : (
         <div className="space-y-4">
           {threads.map((thread) => (
-            <article key={thread.id} className="rounded-2xl border border-white/10 bg-[#161122] p-5 shadow-lg">
+            <article key={thread.id} className="rounded-2xl border border-white/10 bg-[#141f33] p-5 shadow-lg">
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="rounded-full bg-indigo-500/10 px-3 py-1 font-semibold text-indigo-200">
+                <span className="rounded-full bg-blue-500/10 px-3 py-1 font-semibold text-blue-200">
                   {thread.course_title}
                 </span>
                 <span className="rounded-full bg-white/5 px-3 py-1 text-slate-300">
@@ -134,12 +134,12 @@ const AdminDiscussions = () => {
                   maxLength={5000}
                   placeholder="Write an instructor answer..."
                   aria-label="Instructor answer"
-                  className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#100e1a] px-4 py-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-indigo-400/50"
+                  className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#101e32] px-4 py-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-blue-400/50"
                 />
                 <button
                   type="submit"
                   disabled={savingId === thread.id || !(replies[thread.id] || "").trim()}
-                  className="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-50"
+                  className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50"
                 >
                   {savingId === thread.id ? "Posting..." : "Post instructor answer"}
                 </button>

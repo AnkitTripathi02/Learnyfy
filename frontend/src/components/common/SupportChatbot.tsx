@@ -108,13 +108,13 @@ const SupportChatbot = () => {
           <header className="flex items-center justify-between bg-[#171329] px-4 py-4 text-white">
             <div>
               <h2 className="font-semibold">LearnyFy Support</h2>
-              <p className="mt-0.5 text-xs text-indigo-200">FAQ assistant · Contact team by email</p>
+              <p className="mt-0.5 text-xs text-blue-200">FAQ assistant · Contact team by email</p>
             </div>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
               aria-label="Close support chat"
-              className="rounded-lg p-2 text-indigo-100 transition hover:bg-white/10"
+              className="rounded-lg p-2 text-blue-100 transition hover:bg-white/10"
             >
               <FaTimes />
             </button>
@@ -130,7 +130,7 @@ const SupportChatbot = () => {
                 className={`max-w-[90%] rounded-2xl px-3.5 py-3 text-sm leading-6 ${
                   message.sender === "assistant"
                     ? "mr-auto rounded-bl-md border border-slate-200 bg-white text-slate-700"
-                    : "ml-auto rounded-br-md bg-indigo-600 text-white"
+                    : "ml-auto rounded-br-md bg-blue-600 text-white"
                 }`}
               >
                 <p>{message.text}</p>
@@ -138,7 +138,7 @@ const SupportChatbot = () => {
                   <button
                     type="button"
                     onClick={openContactPage}
-                    className="mt-2 font-semibold text-indigo-700 underline underline-offset-2"
+                    className="mt-2 font-semibold text-blue-700 underline underline-offset-2"
                   >
                     {message.action}
                   </button>
@@ -155,7 +155,7 @@ const SupportChatbot = () => {
                   type="button"
                   key={question}
                   onClick={() => sendMessage(question)}
-                  className="rounded-full border border-indigo-100 px-2.5 py-1.5 text-left text-xs text-indigo-700 transition hover:bg-indigo-50"
+                  className="rounded-full border border-blue-100 px-2.5 py-1.5 text-left text-xs text-blue-700 transition hover:bg-blue-50"
                 >
                   {question}
                 </button>
@@ -168,13 +168,13 @@ const SupportChatbot = () => {
                 aria-label="Type your support question"
                 placeholder="Type your question..."
                 maxLength={500}
-                className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 dark:text-white"
+                className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 dark:text-white"
               />
               <button
                 type="submit"
                 disabled={!draft.trim()}
                 aria-label="Send message"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <FaPaperPlane className="text-sm" />
               </button>
@@ -189,7 +189,7 @@ const SupportChatbot = () => {
           onClick={() => setIsOpen((open) => !open)}
           aria-label={isOpen ? "Close support chat" : "Open LearnyFy support chat"}
           aria-expanded={isOpen}
-          className="ml-auto flex h-14 w-14 items-center justify-center rounded-full bg-indigo-600 text-xl text-white shadow-xl shadow-indigo-950/25 transition hover:scale-105 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-300"
+          className="ml-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-xl text-white shadow-xl shadow-blue-950/25 transition hover:scale-105 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300"
         >
           {isOpen ? <FaTimes /> : <FaComments />}
         </button>

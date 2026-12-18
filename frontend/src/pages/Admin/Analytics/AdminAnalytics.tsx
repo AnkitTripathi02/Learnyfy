@@ -103,7 +103,7 @@ const AdminAnalytics = () => {
     if (loading) {
         return (
             <div className="flex min-h-[500px] items-center justify-center">
-                <div className="h-12 w-12 animate-spin rounded-full border-4 border-purple-500 border-t-transparent" />
+                <div className="h-12 w-12 animate-spin rounded-full border-4 border-blue-500 border-t-transparent" />
             </div>
         );
     }
@@ -119,7 +119,7 @@ const AdminAnalytics = () => {
 
                 <button
                     onClick={loadAnalytics}
-                    className="rounded-lg bg-purple-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-purple-500"
+                    className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-blue-500"
                 >
                     Retry
                 </button>
@@ -209,7 +209,7 @@ const AdminAnalytics = () => {
 
                 {/* TOTAL REVENUE */}
 
-                <div className="rounded-2xl border border-white/10 bg-[#171528] p-5">
+                <div className="rounded-2xl border border-white/10 bg-[#141f33] p-5">
 
                     <div className="flex items-center justify-between">
 
@@ -239,7 +239,7 @@ const AdminAnalytics = () => {
 
                 {/* TOTAL PAYMENTS */}
 
-                <div className="rounded-2xl border border-white/10 bg-[#171528] p-5">
+                <div className="rounded-2xl border border-white/10 bg-[#141f33] p-5">
 
                     <div className="flex items-center justify-between">
 
@@ -255,7 +255,7 @@ const AdminAnalytics = () => {
 
                         </div>
 
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-500/15 text-purple-400">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400">
                             <FaCreditCard />
                         </div>
 
@@ -266,7 +266,7 @@ const AdminAnalytics = () => {
 
                 {/* SUCCESSFUL PAYMENTS */}
 
-                <div className="rounded-2xl border border-white/10 bg-[#171528] p-5">
+                <div className="rounded-2xl border border-white/10 bg-[#141f33] p-5">
 
                     <div className="flex items-center justify-between">
 
@@ -293,7 +293,7 @@ const AdminAnalytics = () => {
 
                 {/* TOTAL ENROLLMENTS */}
 
-                <div className="rounded-2xl border border-white/10 bg-[#171528] p-5">
+                <div className="rounded-2xl border border-white/10 bg-[#141f33] p-5">
 
                     <div className="flex items-center justify-between">
 
@@ -330,7 +330,7 @@ const AdminAnalytics = () => {
 
 {/* ================= REVENUE ================= */}
 
-<div className="rounded-2xl border border-white/10 bg-[#171528] p-6">
+<div className="rounded-2xl border border-white/10 bg-[#141f33] p-6">
 
     <div className="mb-5 flex items-center justify-between">
 
@@ -346,7 +346,7 @@ const AdminAnalytics = () => {
 
         </div>
 
-        <FaChartLine className="text-purple-400" />
+        <FaChartLine className="text-blue-400" />
 
     </div>
 
@@ -407,11 +407,11 @@ const AdminAnalytics = () => {
 
                 <Tooltip
                     cursor={{
-                        stroke: "rgba(168,85,247,0.35)",
+                        stroke: "rgba(59,130,246,0.35)",
                         strokeWidth: 1,
                     }}
                     contentStyle={{
-                        backgroundColor: "#211d35",
+                        backgroundColor: "#1a2b42",
                         border:
                             "1px solid rgba(255,255,255,0.12)",
                         borderRadius: "12px",
@@ -420,7 +420,7 @@ const AdminAnalytics = () => {
                             "0 10px 30px rgba(0,0,0,0.35)",
                     }}
                     labelStyle={{
-                        color: "#c4b5fd",
+                        color: "#93c5fd",
                         marginBottom: "4px",
                     }}
                     formatter={(value) =>
@@ -436,19 +436,19 @@ const AdminAnalytics = () => {
                 <Area
                     type="monotone"
                     dataKey="revenue"
-                    stroke="#a855f7"
+                    stroke="#3b82f6"
                     strokeWidth={3}
                     fill="url(#revenueGradient)"
                     fillOpacity={1}
                     dot={{
                         r: 4,
-                        fill: "#a855f7",
+                        fill: "#3b82f6",
                         stroke: "#fff",
                         strokeWidth: 2,
                     }}
                     activeDot={{
                         r: 7,
-                        fill: "#a855f7",
+                        fill: "#3b82f6",
                         stroke: "#fff",
                         strokeWidth: 2,
                     }}
@@ -469,19 +469,19 @@ const AdminAnalytics = () => {
 
                         <stop
                             offset="0%"
-                            stopColor="#a855f7"
+                            stopColor="#3b82f6"
                             stopOpacity={0.45}
                         />
 
                         <stop
                             offset="55%"
-                            stopColor="#8b5cf6"
+                            stopColor="#2563eb"
                             stopOpacity={0.20}
                         />
 
                         <stop
                             offset="100%"
-                            stopColor="#7c3aed"
+                            stopColor="#1d4ed8"
                             stopOpacity={0.02}
                         />
 
@@ -500,7 +500,7 @@ const AdminAnalytics = () => {
 
                 {/* ================= ENROLLMENTS ================= */}
 
-                <div className="rounded-2xl border border-white/10 bg-[#171528] p-6">
+                <div className="rounded-2xl border border-white/10 bg-[#141f33] p-6">
 
                     <div className="mb-5">
 
@@ -550,7 +550,7 @@ const AdminAnalytics = () => {
                                     }}
                                     contentStyle={{
                                         backgroundColor:
-                                            "#211d35",
+                                            "#1a2b42",
                                         border:
                                             "1px solid rgba(255,255,255,0.1)",
                                         borderRadius:
@@ -561,7 +561,7 @@ const AdminAnalytics = () => {
 
                                 <Bar
                                     dataKey="enrollments"
-                                    fill="#8b5cf6"
+                                    fill="#3b82f6"
                                     radius={[
                                         6,
                                         6,
@@ -592,7 +592,7 @@ const AdminAnalytics = () => {
                     PLATFORM STATISTICS
                 ================================================= */}
 
-                <div className="rounded-2xl border border-white/10 bg-[#171528] p-6">
+                <div className="rounded-2xl border border-white/10 bg-[#141f33] p-6">
 
                     <div className="mb-6">
 
@@ -642,7 +642,7 @@ const AdminAnalytics = () => {
 
                             <div className="flex items-center justify-between">
 
-                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/15 text-purple-400">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400">
                                     <FaGraduationCap />
                                 </div>
 
@@ -725,7 +725,7 @@ const AdminAnalytics = () => {
                     ENROLLMENT BREAKDOWN
                 ================================================= */}
 
-                <div className="rounded-2xl border border-white/10 bg-[#171528] p-6">
+                <div className="rounded-2xl border border-white/10 bg-[#141f33] p-6">
 
                     <div>
 
@@ -970,7 +970,7 @@ const AdminAnalytics = () => {
                 TOP PERFORMING COURSES
             ===================================================== */}
 
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#171528]">
+            <div className="admin-light-table-shell overflow-hidden rounded-2xl border border-white/10 bg-[#141f33]">
 
                 {/* HEADER */}
 
@@ -993,9 +993,9 @@ const AdminAnalytics = () => {
 
                     {/* FIXED HEADER */}
 
-                    <table className="w-full min-w-[700px] table-fixed">
+                    <table className="admin-light-table w-full min-w-[700px] table-fixed">
 
-                        <thead className="bg-[#3e3492]">
+                        <thead className="bg-[#1a2b44]">
 
                             <tr>
 
@@ -1022,7 +1022,7 @@ const AdminAnalytics = () => {
 
                     <div className="max-h-[200px] overflow-y-auto">
 
-                        <table className="w-full min-w-[700px] table-fixed">
+                        <table className="admin-light-table w-full min-w-[700px] table-fixed">
 
                             <tbody>
 
@@ -1060,7 +1060,7 @@ const AdminAnalytics = () => {
 
                                                     <div className="flex items-center gap-3">
 
-                                                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-500/15 text-sm font-bold text-purple-400">
+                                                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/15 text-sm font-bold text-blue-400">
                                                             {
                                                                 index +
                                                                 1

@@ -16,10 +16,15 @@ import Security from "./Security";
 import Settings from "./Settings";
 import Notification from "./Notification";
 import { useTranslation } from "react-i18next";
+import {
+  getUserSelectedProfileImage,
+  type ProfileUser,
+} from "../../types/profile";
 
 interface Props {
   open: boolean;
   onClose: () => void;
+  onProfileUpdated?: (user: ProfileUser) => void;
 }
 
 type ActiveTab =
@@ -29,13 +34,13 @@ type ActiveTab =
   | "settings"
   | "notifications";
 
-const ProfileDrawer = ({ open, onClose }: Props) => {
+const ProfileDrawer = ({ open, onClose, onProfileUpdated }: Props) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState<ActiveTab>("home");
 
-  const getStoredUser = () => {
+  const getStoredUser = (): ProfileUser => {
     try {
       if (typeof window === "undefined") return {};
 
@@ -43,14 +48,22 @@ const ProfileDrawer = ({ open, onClose }: Props) => {
       if (!storedUser) return {};
 
       const parsedUser = JSON.parse(storedUser);
-      return parsedUser && typeof parsedUser === "object" ? parsedUser : {};
+      return parsedUser && typeof parsedUser === "object" && !Array.isArray(parsedUser)
+        ? parsedUser as ProfileUser
+        : {};
     } catch (error) {
       console.warn("Failed to parse stored user:", error);
       return {};
     }
   };
 
-  const user = getStoredUser();
+  const [user, setUser] = useState(getStoredUser);
+  const profileImage = getUserSelectedProfileImage(user.profile_image);
+
+  const handleProfileUpdated = (updatedUser: ProfileUser) => {
+    setUser(updatedUser);
+    onProfileUpdated?.(updatedUser);
+  };
 
   const initials =
     (typeof user?.full_name === "string"
@@ -91,6 +104,7 @@ const ProfileDrawer = ({ open, onClose }: Props) => {
           <ProfileInfo
             user={user}
             initials={initials}
+            onProfileUpdated={handleProfileUpdated}
           />
         );
 
@@ -142,8 +156,16 @@ const ProfileDrawer = ({ open, onClose }: Props) => {
 
         <div className="flex items-center justify-between border-b border-white/10 bg-[#141222] px-5 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-sm font-bold text-white">
-              {initials}
+            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-blue-600 text-sm font-bold text-white">
+              {profileImage ? (
+                <img
+                  src={profileImage}
+                  alt={user.full_name || "Profile photo"}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                initials
+              )}
             </div>
 
             <div>

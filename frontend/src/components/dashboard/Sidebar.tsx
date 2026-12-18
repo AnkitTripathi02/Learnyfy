@@ -292,7 +292,7 @@ const Sidebar = ({
             focus-visible:outline
             focus-visible:outline-2
             focus-visible:outline-offset-2
-            focus-visible:outline-purple-400
+            focus-visible:outline-blue-400
             ${collapsed ? "" : "gap-3"}
           `}
         >
@@ -306,7 +306,7 @@ const Sidebar = ({
 
           {!collapsed && (
             <div>
-              <h2 className="text-xl font-bold text-white">
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                 LearnyFy
               </h2>
 
@@ -368,8 +368,8 @@ const Sidebar = ({
 
                     ${
                       isActive
-                        ? "w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg"
-                        : "w-full text-gray-400 hover:bg-white/5 hover:text-white"
+                        ? "w-full bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg"
+                        : "w-full text-gray-400 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/5 dark:hover:text-white"
                     }
                   `}
                 >

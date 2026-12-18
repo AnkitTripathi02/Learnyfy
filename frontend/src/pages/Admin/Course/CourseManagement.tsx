@@ -59,7 +59,7 @@ const CourseManagement = () => {
 
                         <button
                             onClick={() => navigate("/admin/dashboard")}
-                            className="flex items-center gap-2 rounded-xl border border-purple-500 bg-[#1d1730] px-5 py-2 text-purple-300 transition hover:bg-purple-600 hover:text-white"
+                            className="flex items-center gap-2 rounded-xl border border-blue-500 bg-[#162b46] px-5 py-2 text-blue-300 transition hover:bg-blue-600 hover:text-white"
                         >
                             ← Admin Dashboard
                         </button>
@@ -120,7 +120,7 @@ const CourseManagement = () => {
 
             <div className="mb-6 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
 
-                <div className="rounded-2xl border border-purple-500/20 bg-[#161122] p-6 shadow-lg">
+                <div className="rounded-2xl border border-blue-500/20 bg-[#141f33] p-6 shadow-lg">
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-gray-400">Total Courses</p>
@@ -129,13 +129,13 @@ const CourseManagement = () => {
                             </h2>
                         </div>
 
-                        <div className="rounded-xl bg-purple-500/20 p-4">
-                            <FaBook className="text-3xl text-purple-400" />
+                        <div className="rounded-xl bg-blue-500/20 p-4">
+                            <FaBook className="text-3xl text-blue-400" />
                         </div>
                     </div>
                 </div>
 
-                <div className="rounded-2xl border border-green-500/20 bg-[#161122] p-6 shadow-lg">
+                <div className="rounded-2xl border border-green-500/20 bg-[#141f33] p-6 shadow-lg">
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-gray-400">Published</p>
@@ -150,7 +150,7 @@ const CourseManagement = () => {
                     </div>
                 </div>
 
-                <div className="rounded-2xl border border-yellow-500/20 bg-[#161122] p-6 shadow-lg">
+                <div className="rounded-2xl border border-yellow-500/20 bg-[#141f33] p-6 shadow-lg">
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-gray-400">Draft</p>
@@ -165,7 +165,7 @@ const CourseManagement = () => {
                     </div>
                 </div>
 
-                <div className="rounded-2xl border border-blue-500/20 bg-[#161122] p-6 shadow-lg">
+                <div className="rounded-2xl border border-blue-500/20 bg-[#141f33] p-6 shadow-lg">
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-gray-400">Revenue</p>
@@ -195,7 +195,7 @@ const CourseManagement = () => {
                         value={courseSearch}
                         onChange={(e) => setCourseSearch(e.target.value)}
                         placeholder="Search courses..."
-                        className="w-full rounded-xl border border-white/10 bg-[#161122] py-3 pl-11 pr-4 text-sm text-white outline-none transition focus:border-purple-500 placeholder:text-gray-500"
+                        className="admin-light-search w-full rounded-xl border border-white/10 bg-[#141f33] py-3 pl-11 pr-4 text-sm text-white outline-none transition focus:border-blue-500 placeholder:text-gray-500"
                     />
 
                 </div>
@@ -226,7 +226,7 @@ const CourseManagement = () => {
                         icon: "warning",
                         title: "Delete Course?",
                         text: "Are you sure you want to delete this course? This action cannot be undone.",
-                        background: "#161122",
+                        background: "#141f33",
                         color: "#ffffff",
 
                         showCancelButton: true,
@@ -254,7 +254,7 @@ const CourseManagement = () => {
                             icon: "success",
                             title: "Deleted!",
                             text: "Course deleted successfully.",
-                            background: "#161122",
+                            background: "#141f33",
                             color: "#ffffff",
 
                             timer: 1500,
@@ -268,7 +268,7 @@ const CourseManagement = () => {
                             icon: "error",
                             title: "Delete Failed",
                             text: "Unable to delete the course. Please try again.",
-                            background: "#161122",
+                            background: "#141f33",
                             color: "#ffffff",
 
                             confirmButtonColor: "#4f46e5",

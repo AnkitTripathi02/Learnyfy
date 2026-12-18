@@ -5,6 +5,7 @@ import {
   FaCheckDouble,
   FaTimes,
 } from "react-icons/fa";
+import Swal from "sweetalert2";
 
 import { useLocation } from "react-router-dom";
 import {
@@ -22,6 +23,10 @@ import {
   markNotificationRead,
 } from "../../api/notificationApi";
 import { useTranslation } from "react-i18next";
+import {
+  getUserSelectedProfileImage,
+  type ProfileUser,
+} from "../../types/profile";
 
 interface NavbarProps {
   collapsed: boolean;
@@ -61,8 +66,8 @@ const Navbar = ({
   const { t } = useTranslation();
   const location = useLocation();
 
-  const user = JSON.parse(
-    localStorage.getItem("user") || "{}"
+  const [user, setUser] = useState<ProfileUser>(() =>
+    JSON.parse(localStorage.getItem("user") || "{}")
   );
 
 
@@ -191,6 +196,7 @@ const Navbar = ({
       .join("")
       .toUpperCase()
       .slice(0, 2) || "U";
+  const profileImage = getUserSelectedProfileImage(user.profile_image);
 
   /* ==========================================
      UNREAD COUNT
@@ -236,7 +242,21 @@ const Navbar = ({
      DELETE NOTIFICATION
   ========================================== */
 
-  const deleteNotification = (id: number) => {
+  const deleteNotification = async (id: number) => {
+    const result = await Swal.fire({
+      title: "Delete notification?",
+      text: "This notification will be permanently deleted.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#ef4444",
+      cancelButtonColor: "#6b7280",
+      confirmButtonText: "Yes, delete",
+      cancelButtonText: "Cancel",
+      focusCancel: true,
+    });
+
+    if (!result.isConfirmed) return;
+
     setNotifications((prev) =>
       prev.filter(
         (notification) =>
@@ -287,7 +307,7 @@ const Navbar = ({
           </button>
 
           <div>
-            <h1 className="text-2xl font-bold text-white">
+            <h1 className="dashboard-page-title text-2xl font-bold text-white">
               {getPageTitle()}
             </h1>
 
@@ -372,7 +392,7 @@ const Navbar = ({
               {unreadCount > 0 && (
                 <span
                   className="
-                    dashboard-navbar-popover
+                    dashboard-notification-count
                     absolute
                     -right-1
                     -top-1
@@ -404,6 +424,7 @@ const Navbar = ({
             {openNotifications && (
               <div
                 className="
+                  dashboard-notifications-menu
                   absolute
                   right-0
                   top-14
@@ -422,6 +443,7 @@ const Navbar = ({
 
                 <div
                   className="
+                    dashboard-notifications-header
                     flex
                     items-center
                     justify-between
@@ -433,11 +455,11 @@ const Navbar = ({
                 >
 
                   <div>
-                    <h3 className="font-semibold text-white">
+                    <h3 className="dashboard-notifications-heading font-semibold text-white">
                       Notifications
                     </h3>
 
-                    <p className="mt-0.5 text-xs text-gray-500">
+                    <p className="dashboard-notifications-unread-count mt-0.5 text-xs text-gray-500">
                       {unreadCount} unread
                     </p>
                   </div>
@@ -465,7 +487,7 @@ const Navbar = ({
 
                 {/* NOTIFICATION LIST */}
 
-                <div className="max-h-[400px] overflow-y-auto">
+                <div className="dashboard-notifications-list max-h-[400px] overflow-y-auto">
 
                   {notifications.length === 0 ? (
 
@@ -502,6 +524,7 @@ const Navbar = ({
                             notification.id
                           }
                           className={`
+                            dashboard-notification-item
                             group
                             relative
                             border-b
@@ -511,8 +534,8 @@ const Navbar = ({
                             transition
                             ${
                               notification.read
-                                ? "bg-transparent"
-                                : "bg-purple-500/[0.06]"
+                                ? ""
+                                : "dashboard-notification-item-unread bg-purple-500/[0.06]"
                             }
                             hover:bg-white/[0.04]
                           `}
@@ -551,6 +574,7 @@ const Navbar = ({
 
                                 <p
                                   className={`
+                                    dashboard-notification-title
                                     text-sm
                                     ${
                                       notification.read
@@ -583,7 +607,7 @@ const Navbar = ({
 
                               </div>
 
-                              <p className="mt-1 text-xs leading-5 text-gray-500">
+                              <p className="dashboard-notification-message mt-1 text-xs leading-5 text-gray-500">
                                 {
                                   notification.message
                                 }
@@ -591,7 +615,7 @@ const Navbar = ({
 
                               <div className="mt-2 flex items-center justify-between">
 
-                                <span className="text-[11px] text-gray-600">
+                                <span className="dashboard-notification-time text-[11px] text-gray-600">
                                   {
                                     notification.time
                                   }
@@ -635,7 +659,7 @@ const Navbar = ({
                 {/* FOOTER */}
 
                 {notifications.length > 0 && (
-                  <div className="border-t border-white/10 px-5 py-3 text-center">
+                  <div className="dashboard-notifications-footer border-t border-white/10 px-5 py-3 text-center">
 
                     <button
                       onClick={() =>
@@ -690,15 +714,22 @@ const Navbar = ({
                 w-12
                 items-center
                 justify-center
+                overflow-hidden
                 rounded-full
-                bg-gradient-to-r
-                from-purple-600
-                to-indigo-600
+                bg-blue-600
                 font-bold
                 text-white
               "
             >
-              {initials}
+              {profileImage ? (
+                <img
+                  src={profileImage}
+                  alt={user.full_name || "Profile photo"}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                initials
+              )}
             </div>
 
             <div>
@@ -724,6 +755,7 @@ const Navbar = ({
         onClose={() =>
           setOpenProfile(false)
         }
+        onProfileUpdated={setUser}
       />
     </>
   );

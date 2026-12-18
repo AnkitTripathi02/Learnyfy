@@ -6,22 +6,24 @@
 // };
 
 import axiosInstance from "./axiosInstance";
+import type { ProfileUpdateResponse } from "../types/profile";
 
 export interface UpdateProfileData {
   full_name: string;
   email: string;
+  profile_image?: string | null;
 }
 
-export const getMyProfile = async () => {
-  const response = await axiosInstance.get("/profile/me");
+export const getMyProfile = async (): Promise<ProfileUpdateResponse> => {
+  const response = await axiosInstance.get<ProfileUpdateResponse>("/profile/me");
 
   return response.data;
 };
 
 export const updateMyProfile = async (
   data: UpdateProfileData
-) => {
-  const response = await axiosInstance.put(
+) : Promise<ProfileUpdateResponse> => {
+  const response = await axiosInstance.put<ProfileUpdateResponse>(
     "/profile/me",
     data
   );

@@ -266,7 +266,7 @@ const ContactForm = ({ initialMessage = "" }: ContactFormProps) => {
                                             required
                                             value={formData.name}
                                             onChange={handleInputChange}
-                                            placeholder="Your Name *"
+                                            placeholder="Your Name"
                                             className="w-full rounded-xl border border-violet-300/20 bg-[#0c0a23]/70 py-3.5 pl-11 pr-4 text-sm text-white outline-none transition duration-200 placeholder:text-indigo-100/55 hover:border-violet-300/40 focus:-translate-y-0.5 focus:border-violet-400 focus:bg-[#0c0a23] focus:ring-4 focus:ring-violet-500/10 motion-reduce:transform-none"
                                         />
                                     </div>
@@ -281,7 +281,7 @@ const ContactForm = ({ initialMessage = "" }: ContactFormProps) => {
                                             required
                                             value={formData.email}
                                             onChange={handleInputChange}
-                                            placeholder="Your Email *"
+                                            placeholder="Your Email"
                                             className="w-full rounded-xl border border-violet-300/20 bg-[#0c0a23]/70 py-3.5 pl-11 pr-4 text-sm text-white outline-none transition duration-200 placeholder:text-indigo-100/55 hover:border-violet-300/40 focus:-translate-y-0.5 focus:border-violet-400 focus:bg-[#0c0a23] focus:ring-4 focus:ring-violet-500/10 motion-reduce:transform-none"
                                         />
                                     </div>
@@ -296,15 +296,15 @@ const ContactForm = ({ initialMessage = "" }: ContactFormProps) => {
                                         required
                                         value={formData.subject}
                                         onChange={handleInputChange}
-                                        className="w-full appearance-none rounded-xl border border-violet-300/20 bg-[#0c0a23]/70 py-3.5 pl-11 pr-10 text-sm text-white outline-none transition duration-200 hover:border-violet-300/40 focus:-translate-y-0.5 focus:border-violet-400 focus:bg-[#0c0a23] focus:ring-4 focus:ring-violet-500/10 motion-reduce:transform-none"
+                                        className="w-full appearance-none rounded-xl border border-violet-300/20 bg-[#0c0a23]/70 py-3.5 pl-11 pr-10 text-sm text-slate-900 outline-none transition duration-200 hover:border-violet-300/40 focus:-translate-y-0.5 focus:border-violet-400 focus:bg-[#0c0a23] focus:ring-4 focus:ring-violet-500/10 motion-reduce:transform-none dark:text-white"
                                     >
-                                        <option value="" disabled className="bg-[#0c0a23] text-slate-400">Subject *</option>
-                                        <option value="General question" className="bg-[#0c0a23]">General question</option>
-                                        <option value="Course enquiry" className="bg-[#0c0a23]">Course enquiry</option>
-                                        <option value="Account support" className="bg-[#0c0a23]">Account support</option>
-                                        <option value="Payment support" className="bg-[#0c0a23]">Payment support</option>
-                                        <option value="Feedback" className="bg-[#0c0a23]">Feedback</option>
-                                        <option value="Other" className="bg-[#0c0a23]">Other</option>
+                                        <option value="" disabled className="bg-white text-slate-500 dark:bg-slate-900 dark:text-slate-400">Subject</option>
+                                        <option value="General question" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">💬 General question</option>
+                                        <option value="Course enquiry" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">🎓 Course enquiry</option>
+                                        <option value="Account support" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">👤 Account support</option>
+                                        <option value="Payment support" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">💳 Payment support</option>
+                                        <option value="Feedback" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">💡 Feedback</option>
+                                        <option value="Other" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">✨ Other</option>
                                     </select>
                                 </div>
 
@@ -320,7 +320,7 @@ const ContactForm = ({ initialMessage = "" }: ContactFormProps) => {
                                         onChange={handleInputChange}
                                         minLength={10}
                                         maxLength={3000}
-                                        placeholder="Your Message *"
+                                        placeholder="Your Message"
                                         className="w-full resize-y rounded-xl border border-violet-300/20 bg-[#0c0a23]/70 py-4 pl-11 pr-4 text-sm text-white outline-none transition duration-200 placeholder:text-indigo-100/55 hover:border-violet-300/40 focus:-translate-y-0.5 focus:border-violet-400 focus:bg-[#0c0a23] focus:ring-4 focus:ring-violet-500/10 motion-reduce:transform-none"
                                     />
                                     <p className="mt-1 text-right text-xs text-indigo-100/45">

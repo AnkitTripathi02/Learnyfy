@@ -34,7 +34,7 @@ const Login = () => {
 
   return (
     <AuthLayout>
-      <div className="mb-7 flex rounded-xl border border-white/10 bg-black/20 p-1">
+      <div className="mb-7 flex rounded-xl border border-gray-500 bg-black/20 p-1">
         {[
           { key: "login", label: "Login" },
           { key: "signup", label: "Sign Up" },

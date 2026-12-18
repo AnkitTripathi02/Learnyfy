@@ -347,9 +347,9 @@ const AdminReports = () => {
                 icon: "error",
                 title: "Export failed",
                 text: "The analytics report could not be generated. Please try again.",
-                background: "#161122",
+                background: "#141f33",
                 color: "#ffffff",
-                confirmButtonColor: "#8b5cf6",
+                confirmButtonColor: "#2563eb",
             });
         }
     };
@@ -362,7 +362,7 @@ const AdminReports = () => {
         return (
             <div className="flex min-h-[600px] items-center justify-center">
                 <div className="text-center">
-                    <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-purple-500/20 border-t-purple-500" />
+                    <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-blue-500/20 border-t-blue-500" />
 
                     <p className="mt-4 text-sm text-white/40">
                         Preparing your reports...
@@ -391,7 +391,7 @@ const AdminReports = () => {
                         onClick={
                             loadReports
                         }
-                        className="mt-5 rounded-xl bg-purple-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-500"
+                        className="mt-5 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500"
                     >
                         Retry
                     </button>
@@ -412,7 +412,7 @@ const AdminReports = () => {
                 <div>
                     <div className="flex items-center gap-3">
 
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-500/10 text-purple-400">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400">
                             <FaChartLine />
                         </div>
 
@@ -431,7 +431,7 @@ const AdminReports = () => {
 
                 <div className="flex flex-col gap-3 sm:flex-row">
 
-                    <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#171528] px-4">
+                    <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#141f33] px-4">
 
                         <FaCalendarAlt className="text-white/30" />
 
@@ -447,28 +447,28 @@ const AdminReports = () => {
                         >
                             <option
                                 value="7days"
-                                className="bg-[#171528]"
+                                className="bg-[#141f33]"
                             >
                                 Last 7 Days
                             </option>
 
                             <option
                                 value="30days"
-                                className="bg-[#171528]"
+                                className="bg-[#141f33]"
                             >
                                 Last 30 Days
                             </option>
 
                             <option
                                 value="month"
-                                className="bg-[#171528]"
+                                className="bg-[#141f33]"
                             >
                                 This Month
                             </option>
 
                             <option
                                 value="year"
-                                className="bg-[#171528]"
+                                className="bg-[#141f33]"
                             >
                                 This Year
                             </option>
@@ -508,7 +508,7 @@ const AdminReports = () => {
 
                 {/* REVENUE */}
 
-                <div className="group rounded-2xl border border-white/10 bg-[#171528] p-5 transition hover:border-green-500/20">
+                <div className="group rounded-2xl border border-white/10 bg-[#141f33] p-5 transition hover:border-green-500/20">
 
                     <div className="flex items-start justify-between">
 
@@ -544,7 +544,7 @@ const AdminReports = () => {
 
                 {/* ENROLLMENTS */}
 
-                <div className="group rounded-2xl border border-white/10 bg-[#171528] p-5 transition hover:border-purple-500/20">
+                <div className="group rounded-2xl border border-white/10 bg-[#141f33] p-5 transition hover:border-blue-500/20">
 
                     <div className="flex items-start justify-between">
 
@@ -559,7 +559,7 @@ const AdminReports = () => {
                                 )}
                             </p>
 
-                            <div className="mt-2 flex items-center gap-1 text-xs text-purple-400">
+                            <div className="mt-2 flex items-center gap-1 text-xs text-blue-400">
                                 <FaArrowUp />
 
                                 <span>
@@ -568,7 +568,7 @@ const AdminReports = () => {
                             </div>
                         </div>
 
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-500/10 text-purple-400">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400">
                             <FaBookOpen />
                         </div>
 
@@ -579,7 +579,7 @@ const AdminReports = () => {
 
                 {/* USERS */}
 
-                <div className="group rounded-2xl border border-white/10 bg-[#171528] p-5 transition hover:border-blue-500/20">
+                <div className="group rounded-2xl border border-white/10 bg-[#141f33] p-5 transition hover:border-blue-500/20">
 
                     <div className="flex items-start justify-between">
 
@@ -614,7 +614,7 @@ const AdminReports = () => {
 
                 {/* PAYMENT SUCCESS */}
 
-                <div className="group rounded-2xl border border-white/10 bg-[#171528] p-5 transition hover:border-yellow-500/20">
+                <div className="group rounded-2xl border border-white/10 bg-[#141f33] p-5 transition hover:border-yellow-500/20">
 
                     <div className="flex items-start justify-between">
 
@@ -655,7 +655,7 @@ const AdminReports = () => {
 
                 {/* REVENUE CHART */}
 
-                <div className="rounded-2xl border border-white/10 bg-[#171528] p-6 xl:col-span-2">
+                <div className="rounded-2xl border border-white/10 bg-[#141f33] p-6 xl:col-span-2">
 
                     <div className="flex items-center justify-between">
 
@@ -742,7 +742,7 @@ const AdminReports = () => {
                                 <Tooltip
                                     contentStyle={{
                                         background:
-                                            "#211d35",
+                                            "#1a2b42",
                                         border:
                                             "1px solid rgba(255,255,255,0.1)",
                                         borderRadius:
@@ -779,7 +779,7 @@ const AdminReports = () => {
 
                 {/* PAYMENT CHART */}
 
-                <div className="rounded-2xl border border-white/10 bg-[#171528] p-6">
+                <div className="rounded-2xl border border-white/10 bg-[#141f33] p-6">
 
                     <div>
                         <h2 className="font-semibold text-white">
@@ -842,7 +842,7 @@ const AdminReports = () => {
                                 <Tooltip
                                     contentStyle={{
                                         background:
-                                            "#211d35",
+                                            "#1a2b42",
                                         border:
                                             "1px solid rgba(255,255,255,0.1)",
                                         borderRadius:
@@ -1065,7 +1065,7 @@ const AdminReports = () => {
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
 
-                <div className="rounded-2xl border border-white/10 bg-[#171528] p-5">
+                <div className="rounded-2xl border border-white/10 bg-[#141f33] p-5">
 
                     <div className="flex items-center gap-3">
 
@@ -1088,7 +1088,7 @@ const AdminReports = () => {
                 </div>
 
 
-                <div className="rounded-2xl border border-white/10 bg-[#171528] p-5">
+                <div className="rounded-2xl border border-white/10 bg-[#141f33] p-5">
 
                     <div className="flex items-center gap-3">
 
@@ -1114,11 +1114,11 @@ const AdminReports = () => {
                 </div>
 
 
-                <div className="rounded-2xl border border-white/10 bg-[#171528] p-5">
+                <div className="rounded-2xl border border-white/10 bg-[#141f33] p-5">
 
                     <div className="flex items-center gap-3">
 
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/10 text-purple-400">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400">
                             <FaCreditCard />
                         </div>
 
@@ -1146,7 +1146,7 @@ const AdminReports = () => {
                 TOP COURSES
             ================================================= */}
 
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#171528]">
+            <div className="admin-light-table-shell overflow-hidden rounded-2xl border border-white/10 bg-[#141f33]">
 
                 <div className="flex flex-col gap-4 border-b border-white/10 p-6 md:flex-row md:items-center md:justify-between">
 
@@ -1174,7 +1174,7 @@ const AdminReports = () => {
                                 )
                             }
                             placeholder="Search course..."
-                            className="w-full rounded-xl border border-white/10 bg-[#211d35] py-2.5 pl-9 pr-4 text-sm text-white outline-none placeholder:text-white/20 focus:border-purple-500"
+                            className="admin-light-search w-full rounded-xl border border-white/10 bg-[#1a2b42] py-2.5 pl-9 pr-4 text-sm text-white outline-none placeholder:text-white/20 focus:border-blue-500"
                         />
 
                     </div>
@@ -1184,9 +1184,9 @@ const AdminReports = () => {
 
                 <div className="overflow-x-auto">
 
-                    <table className="w-full min-w-[700px]">
+                    <table className="admin-light-table w-full min-w-[700px]">
 
-                        <thead className="bg-[#211d35]">
+                        <thead className="bg-[#1a2b42]">
 
                             <tr>
 
@@ -1237,7 +1237,7 @@ const AdminReports = () => {
 
                                             <td className="px-6 py-4">
 
-                                                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/10 text-xs font-bold text-purple-400">
+                                                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-xs font-bold text-blue-400">
                                                     {String(
                                                         index +
                                                             1
@@ -1267,7 +1267,7 @@ const AdminReports = () => {
 
                                             <td className="px-6 py-4 text-center">
 
-                                                <span className="rounded-lg bg-purple-500/10 px-3 py-1.5 text-sm font-medium text-purple-300">
+                                                <span className="rounded-lg bg-blue-500/10 px-3 py-1.5 text-sm font-medium text-blue-300">
                                                     {
                                                         course.enrollments
                                                     }

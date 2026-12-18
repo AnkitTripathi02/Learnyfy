@@ -31,17 +31,17 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
             </button>
           </div>
 
-          <div className="grid w-full min-w-0 max-w-6xl overflow-hidden rounded-[30px] border border-white/10 bg-[#0c0a12]/90 shadow-[0_24px_100px_rgba(0,0,0,0.48)] backdrop-blur-2xl lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="auth-card grid w-full min-w-0 max-w-6xl overflow-hidden rounded-[30px] border border-white/10 bg-[#0c0a12]/90 shadow-[0_24px_100px_rgba(0,0,0,0.48)] backdrop-blur-2xl lg:grid-cols-[1.1fr_0.9fr]">
             <aside className="relative hidden min-w-0 overflow-hidden border-r border-white/10 bg-black/10 p-8 lg:flex lg:flex-col lg:justify-between xl:p-12">
               <div>
-                <div className="mb-12 inline-flex items-center gap-3 text-sm font-medium text-slate-200">
+                <div className="mb-12 inline-flex items-center gap-2 text-2xl font-medium text-slate-200">
                   <img
                     src={logo}
                     alt=""
                     aria-hidden="true"
                     width={36}
                     height={36}
-                    className="h-9 w-9 object-contain"
+                    className="h-12 w-12 object-contain"
                   />
                   Learnyfy
                 </div>
@@ -59,7 +59,7 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
                 </div>
               </div>
 
-              <div className="relative mt-10 border-t border-white/10 pt-6">
+              <div className="relative mt-10 border-t border-purple-500 pt-6">
                 <p className="mb-3 text-xs font-medium text-[#c5a5ff]">
                   Learning, made clearer
                 </p>

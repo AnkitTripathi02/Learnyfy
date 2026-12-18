@@ -2,9 +2,13 @@ import {
   FaBookOpen,
   FaGraduationCap,
 } from "react-icons/fa";
+import {
+  getUserSelectedProfileImage,
+  type ProfileUser,
+} from "../../types/profile";
 
 interface Props {
-  user: any;
+  user: ProfileUser;
   initials: string;
   onNavigate: (
     tab:
@@ -19,24 +23,34 @@ const ProfileHome = ({
   user,
   initials,
 }: Props) => {
+  const profileImage = getUserSelectedProfileImage(user.profile_image);
+
   return (
     <div className="space-y-6">
 
       {/* Profile Hero */}
 
-      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-purple-600/20 via-indigo-600/10 to-transparent p-6">
+      <div className="profile-home-hero relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-blue-600/20 via-cyan-600/10 to-transparent p-6">
 
-        <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-purple-600/10 blur-2xl" />
+        <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-blue-600/10 blur-2xl" />
 
         <div className="relative flex items-center gap-4">
 
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-2xl font-bold text-white shadow-lg">
-            {initials}
+          <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-600 text-2xl font-bold text-white shadow-lg">
+            {profileImage ? (
+              <img
+                src={profileImage}
+                alt={user.full_name || "Profile photo"}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              initials
+            )}
           </div>
 
           <div className="min-w-0">
 
-            <h2 className="truncate text-xl font-bold text-white">
+            <h2 className="profile-home-name truncate text-xl font-bold text-white">
               {user.full_name || "User"}
             </h2>
 

@@ -51,8 +51,8 @@ const AdminRefunds = () => {
       inputAttributes: { maxlength: "2000" },
       showCancelButton: true,
       confirmButtonText: approving ? "Approve & refund" : "Decline request",
-      confirmButtonColor: approving ? "#4f46e5" : "#dc2626",
-      background: "#161122",
+      confirmButtonColor: approving ? "#2563eb" : "#dc2626",
+      background: "#141f33",
       color: "#ffffff",
     });
     if (!result.isConfirmed) return;
@@ -107,7 +107,7 @@ const AdminRefunds = () => {
         <select
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
-          className="rounded-xl border border-white/10 bg-[#161122] px-4 py-3 text-sm text-white outline-none"
+          className="rounded-xl border border-white/10 bg-[#141f33] px-4 py-3 text-sm text-white outline-none"
         >
           <option value="requested">Needs review</option>
           <option value="processing">Processing</option>
@@ -125,24 +125,24 @@ const AdminRefunds = () => {
       {error && <p role="alert" className="rounded-xl bg-rose-500/10 p-4 text-sm text-rose-300">{error}</p>}
 
       {loading ? (
-        <div className="rounded-2xl border border-white/10 bg-[#161122] p-10 text-center text-sm text-slate-400">
+        <div className="rounded-2xl border border-white/10 bg-[#141f33] p-10 text-center text-sm text-slate-400">
           Loading refund requests...
         </div>
       ) : visibleRequests.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/10 bg-[#161122] p-10 text-center text-sm text-slate-400">
+        <div className="rounded-2xl border border-dashed border-white/10 bg-[#141f33] p-10 text-center text-sm text-slate-400">
           No refund requests in this status.
         </div>
       ) : (
         <div className="space-y-4">
           {visibleRequests.map((request) => (
-            <article key={request.id} className="rounded-2xl border border-white/10 bg-[#161122] p-5">
+            <article key={request.id} className="rounded-2xl border border-white/10 bg-[#141f33] p-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <p className="text-lg font-semibold text-white">{request.course_title}</p>
                   <p className="mt-1 text-sm text-slate-400">
                     {request.user_name} · {request.user_email}
                   </p>
-                  <p className="mt-2 text-sm font-semibold text-indigo-200">
+                  <p className="mt-2 text-sm font-semibold text-blue-200">
                     {request.currency} {request.amount.toLocaleString("en-IN")}
                   </p>
                 </div>
@@ -171,7 +171,7 @@ const AdminRefunds = () => {
                     type="button"
                     disabled={busyId === request.id}
                     onClick={() => void syncStatus(request)}
-                    className="rounded-xl border border-indigo-400/20 px-4 py-2 text-sm font-semibold text-indigo-200 transition hover:bg-indigo-500/10 disabled:opacity-50"
+                    className="rounded-xl border border-blue-400/20 px-4 py-2 text-sm font-semibold text-blue-200 transition hover:bg-blue-500/10 disabled:opacity-50"
                   >
                     {busyId === request.id ? "Checking..." : "Check gateway status"}
                   </button>
@@ -191,7 +191,7 @@ const AdminRefunds = () => {
                     type="button"
                     disabled={busyId === request.id}
                     onClick={() => void review(request, "approve")}
-                    className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-50"
+                    className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50"
                   >
                     {busyId === request.id ? "Processing..." : "Approve & refund"}
                   </button>

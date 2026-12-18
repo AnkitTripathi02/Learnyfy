@@ -264,7 +264,7 @@ const LoginForm = ({ onSignup }: LoginFormProps) => {
       <div className="space-y-4">
         <div>
           <label className="mb-2 block text-sm font-medium text-slate-300">Email</label>
-          <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3 transition focus-within:border-purple-300/60 focus-within:ring-2 focus-within:ring-purple-300/10">
+          <div className="flex items-center gap-3 rounded-xl border border-gray-500 bg-white/[0.04] px-3">
             <FaEnvelope className="text-slate-400" />
             <input
               type="email"
@@ -278,14 +278,14 @@ const LoginForm = ({ onSignup }: LoginFormProps) => {
 
         <div>
           <label className="mb-2 block text-sm font-medium text-slate-300">Password</label>
-          <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3 transition focus-within:border-purple-300/60 focus-within:ring-2 focus-within:ring-purple-300/10">
+          <div className="flex items-center gap-3 rounded-xl border border-gray-500 bg-white/[0.04] px-3">
             <FaLock className="text-slate-400" />
             <input
               type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="w-full bg-transparent py-3 text-sm text-white outline-none placeholder:text-slate-500"
+              className="w-full bg-transparent py-3 text-sm text-white placeholder:text-slate-500"
             />
             <button type="button" onClick={() => setShowPassword((prev) => !prev)} className="text-slate-400 hover:text-white">
               {showPassword ? <FaEyeSlash /> : <FaEye />}
@@ -313,7 +313,7 @@ const LoginForm = ({ onSignup }: LoginFormProps) => {
           type="button"
           onClick={handleLogin}
           disabled={loading}
-          className={`w-full rounded-xl bg-[#7954b8] px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-black/20 transition duration-200 hover:bg-[#8964c8] ${
+          className={`auth-submit-button w-full rounded-xl bg-[#7954b8] px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-black/20 transition duration-200 hover:bg-[#8964c8] ${
             loading ? "cursor-not-allowed opacity-70" : "hover:scale-[1.01]"
           }`}
         >

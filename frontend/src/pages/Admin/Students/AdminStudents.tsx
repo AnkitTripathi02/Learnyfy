@@ -76,7 +76,9 @@ const AdminStudents = () => {
             showCancelButton: true,
             confirmButtonColor: "#ef4444",
             cancelButtonColor: "#6b7280",
-            confirmButtonText: "Delete",
+            confirmButtonText: "Yes, delete student",
+            cancelButtonText: "Cancel",
+            focusCancel: true,
         });
 
         if (!result.isConfirmed) return;
@@ -169,14 +171,14 @@ const AdminStudents = () => {
             <div className="text-white">
                 <div className="flex h-[500px] items-center justify-center">
 
-                    <div className="h-10 w-10 animate-spin rounded-full border-4 border-purple-600 border-t-transparent"></div>
+                    <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"></div>
 
                 </div>
             </div>
         );
 
     return (
-        <div className="rounded-xl bg-[#141222] p-6">
+        <div className="rounded-xl bg-[#0b172a] p-6">
 
             <h2 className="mb-6 text-2xl font-bold text-white">
                 Student Management
@@ -184,7 +186,7 @@ const AdminStudents = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-7">
 
-                <div className="rounded-xl bg-[#1c1930] p-5 border border-gray-700">
+                <div className="rounded-xl bg-[#141f33] p-5 border border-gray-700">
                     <div className="flex justify-between items-center">
 
                         <div>
@@ -199,12 +201,12 @@ const AdminStudents = () => {
 
                         </div>
 
-                        <FaUserGraduate className="text-3xl text-purple-500" />
+                        <FaUserGraduate className="text-3xl text-blue-400" />
 
                     </div>
                 </div>
 
-                <div className="rounded-xl bg-[#1c1930] p-5 border border-gray-700">
+                <div className="rounded-xl bg-[#141f33] p-5 border border-gray-700">
                     <div className="flex justify-between items-center">
 
                         <div>
@@ -226,7 +228,7 @@ const AdminStudents = () => {
                     </div>
                 </div>
 
-                <div className="rounded-xl bg-[#1c1930] p-5 border border-gray-700">
+                <div className="rounded-xl bg-[#141f33] p-5 border border-gray-700">
                     <div className="flex justify-between items-center">
 
                         <div>
@@ -259,7 +261,7 @@ const AdminStudents = () => {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search by name or email..."
-                        className="w-full rounded-xl bg-[#1d1a32] pl-11 pr-4 py-3 text-white outline-none border border-white/10 focus:border-purple-500"
+                        className="admin-light-search w-full rounded-xl bg-[#1a2b42] pl-11 pr-4 py-3 text-white outline-none border border-white/10 focus:border-blue-500"
                     />
 
                 </div>
@@ -284,12 +286,11 @@ const AdminStudents = () => {
                 </div>
 
             </div>
-            <div className="overflow-hidden rounded-2xl border border-white/10">
-
+            <div className="admin-light-table-shell overflow-hidden rounded-2xl border border-white/10">
                 <div className="max-h-[525px] overflow-y-auto">
-                    <table className="w-full">
+                    <table className="admin-light-table w-full">
 
-                        <thead className="sticky top-0 z-30 bg-gradient-to-r from-[#221a38] to-[#1a142d] backdrop-blur-xl shadow-lg border-b border-purple-500/20">
+                        <thead className="sticky top-0 z-30 border-b border-blue-500/20 bg-gradient-to-r from-[#1a2b44] to-[#17263d] shadow-lg backdrop-blur-xl">
 
                             <tr className="border-b border-white/10 text-left text-gray-400">
 
@@ -324,14 +325,14 @@ const AdminStudents = () => {
 
                                 <tr
                                     key={student.id}
-                                    className="border-b border-white/5 transition-all duration-300 hover:bg-[#221b37]"
+                                    className="border-b border-white/5 transition-all duration-300 hover:bg-[#1a2b42]"
                                 >
 
                                     <td className="py-5">
 
                                         <div className="flex items-center gap-3 ml-3">
 
-                                            <div className="h-11 w-11 rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 flex items-center justify-center text-white font-bold">
+                                            <div className="h-11 w-11 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 flex items-center justify-center text-white font-bold">
 
                                                 {student.full_name.charAt(0)}
 

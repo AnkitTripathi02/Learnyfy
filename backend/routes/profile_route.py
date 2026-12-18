@@ -35,6 +35,8 @@ def update_profile(
 ):
     current_user.full_name = profile.full_name
     current_user.email = profile.email
+    if "profile_image" in profile.model_fields_set:
+        current_user.profile_image = profile.profile_image
 
     db.commit()
     db.refresh(current_user)

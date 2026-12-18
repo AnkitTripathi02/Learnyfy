@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import axios from "axios";
 
 import {
   FaUser,
@@ -12,6 +13,7 @@ import {
 } from "react-icons/fa";
 
 import { getMyProfile } from "../api/profileApi";
+import { getUserSelectedProfileImage } from "../types/profile";
 
 interface User {
   id?: string | number;
@@ -65,24 +67,28 @@ const Profile = ({ onClose }: ProfileProps) => {
       }
 
       setUser(profile);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("PROFILE API ERROR:", error);
+
+      const apiError = axios.isAxiosError<{ detail?: string }>(error)
+        ? error
+        : null;
 
       console.error(
         "STATUS:",
-        error?.response?.status
+        apiError?.response?.status
       );
 
       console.error(
         "DATA:",
-        error?.response?.data
+        apiError?.response?.data
       );
 
       setUser(null);
 
       setError(
-        error?.response?.data?.detail ||
-          error?.message ||
+        apiError?.response?.data?.detail ||
+          (error instanceof Error ? error.message : undefined) ||
           "Unable to load profile."
       );
     } finally {
@@ -150,6 +156,7 @@ const Profile = ({ onClose }: ProfileProps) => {
       .toUpperCase()
       .slice(0, 2);
   };
+  const profileImage = getUserSelectedProfileImage(user?.profile_image);
 
   // =========================================================
   // ROLE
@@ -317,8 +324,8 @@ const Profile = ({ onClose }: ProfileProps) => {
                 justify-center
                 rounded-full
                 bg-gradient-to-br
-                from-indigo-500
-                to-purple-600
+                from-blue-600
+                to-blue-500
                 p-[3px]
                 shadow-[0_0_35px_rgba(99,102,241,0.25)]
               "
@@ -333,16 +340,16 @@ const Profile = ({ onClose }: ProfileProps) => {
                   justify-center
                   overflow-hidden
                   rounded-full
-                  bg-[#151326]
+                  bg-blue-600
                   text-3xl
                   font-bold
                   text-white
                 "
               >
 
-                {user?.profile_image ? (
+                {profileImage ? (
                   <img
-                    src={user.profile_image}
+                    src={profileImage}
                     alt={displayName}
                     className="
                       h-full

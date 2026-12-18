@@ -48,8 +48,8 @@ const AdminAccess = () => {
       text: `${record.user_name} · ${record.course_title}`,
       showCancelButton: true,
       confirmButtonText: nextActive ? "Restore access" : "Pause access",
-      confirmButtonColor: nextActive ? "#4f46e5" : "#dc2626",
-      background: "#161122",
+      confirmButtonColor: nextActive ? "#2563eb" : "#dc2626",
+      background: "#141f33",
       color: "#ffffff",
     });
     if (!confirmation.isConfirmed) return;
@@ -64,7 +64,7 @@ const AdminAccess = () => {
         icon: "error",
         title: "Access not updated",
         text: "Could not update this student's course access. Please try again.",
-        background: "#161122",
+        background: "#141f33",
         color: "#ffffff",
       });
     } finally {
@@ -75,7 +75,7 @@ const AdminAccess = () => {
   return (
     <div className="space-y-6 text-white">
       <header className="flex items-center gap-3">
-        <span className="rounded-xl bg-indigo-500/15 p-3 text-xl text-indigo-300">
+        <span className="rounded-xl bg-blue-500/15 p-3 text-xl text-blue-300">
           <FaKey />
         </span>
         <div>
@@ -92,20 +92,20 @@ const AdminAccess = () => {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search student or course..."
-          className="w-full rounded-xl border border-white/10 bg-[#161122] py-3 pl-11 pr-4 text-sm text-white outline-none placeholder:text-slate-600 focus:border-indigo-400/50"
+          className="admin-light-search w-full rounded-xl border border-white/10 bg-[#141f33] py-3 pl-11 pr-4 text-sm text-white outline-none placeholder:text-slate-600 focus:border-blue-400/50"
         />
       </div>
 
       {error && <p role="alert" className="rounded-xl bg-rose-500/10 p-4 text-sm text-rose-300">{error}</p>}
 
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#161122]">
+      <div className="admin-light-table-shell overflow-hidden rounded-2xl border border-white/10 bg-[#141f33]">
         {loading ? (
           <p className="p-8 text-center text-sm text-slate-400">Loading course access...</p>
         ) : filteredRecords.length === 0 ? (
           <p className="p-8 text-center text-sm text-slate-400">No enrollments found.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-sm">
+            <table className="admin-light-table w-full min-w-[760px] text-left text-sm">
               <thead className="bg-white/[0.03] text-xs uppercase tracking-wide text-slate-400">
                 <tr>
                   <th className="px-5 py-4">Student</th>

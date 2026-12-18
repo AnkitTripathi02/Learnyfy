@@ -15,12 +15,12 @@ const CourseTable = ({
 }: Props) => {
 
     return (
-        <div className="rounded-2xl border border-[#2c2545] bg-[#161122] shadow-lg overflow-hidden">
+        <div className="admin-light-table-shell overflow-hidden rounded-2xl border border-[#26364d] bg-[#141f33] shadow-lg">
 
-            <table className="w-full table-fixed">
+            <table className="admin-light-table w-full table-fixed">
 
                 {/* HEADER */}
-                <thead className="sticky top-0 z-30 bg-gradient-to-r from-[#221a38] to-[#1a142d] backdrop-blur-xl shadow-lg border-b border-purple-500/20">
+                <thead className="sticky top-0 z-30 border-b border-blue-500/20 bg-gradient-to-r from-[#1a2b44] to-[#17263d] shadow-lg backdrop-blur-xl">
                     <tr className="table w-full table-fixed text-gray-400">
 
                         <th className="px-6 py-4 text-left text-sm font-bold uppercase tracking-wider text-gray-300 bg-transparent">
@@ -51,7 +51,7 @@ const CourseTable = ({
                             <button
                                 onClick={onAddCourse}
                                 title="Add Course"
-                                className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 text-white transition hover:scale-110"
+                                className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-r from-blue-600 to-blue-500 text-white transition hover:scale-110"
                             >
                                 <FaPlus size={14} />
                             </button>
@@ -82,8 +82,8 @@ const CourseTable = ({
                             <tr
                                 key={course.id}
                                 className="
-    border-b border-[#2d2447]
-    hover:bg-[#221b37]
+    border-b border-[#26364d]
+    hover:bg-[#1a2b42]
     transition-all duration-200 w-full
   "
                             >
@@ -133,13 +133,13 @@ const CourseTable = ({
         mr-2
         inline-block
         rounded-lg
-        bg-purple-600
+        bg-blue-600
         px-3
         py-1
         text-sm
         text-white
         transition
-        hover:bg-purple-700
+        hover:bg-blue-700
     "
                                     >
                                         View

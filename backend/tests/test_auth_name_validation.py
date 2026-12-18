@@ -44,3 +44,28 @@ class FullNameValidationTests(unittest.TestCase):
                         full_name="Grace Hopper 2",
                         email="grace@example.com",
                     )
+
+    def test_profile_update_accepts_avatar_data_and_keeps_it_optional(self):
+        profile = ProfileUpdate(
+            full_name="Ada Lovelace",
+            email="ada@example.com",
+            profile_image="data:image/webp;base64,Zm9v",
+        )
+        profile_without_image = ProfileUpdate(
+            full_name="Ada Lovelace",
+            email="ada@example.com",
+        )
+
+        self.assertEqual(
+            profile.profile_image,
+            "data:image/webp;base64,Zm9v",
+        )
+        self.assertIsNone(profile_without_image.profile_image)
+
+    def test_profile_update_rejects_non_image_data_uri(self):
+        with self.assertRaises(ValidationError):
+            ProfileUpdate(
+                full_name="Ada Lovelace",
+                email="ada@example.com",
+                profile_image="data:text/html;base64,PGgxPk5vPC9oMT4=",
+            )

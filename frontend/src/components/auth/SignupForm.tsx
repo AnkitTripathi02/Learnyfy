@@ -208,7 +208,7 @@ const SignupForm = ({
       <div className="space-y-3.5">
         <div>
           <label htmlFor="signup-full-name" className="mb-2 block text-sm font-medium text-slate-300">Full name</label>
-          <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3 transition focus-within:border-purple-300/60 focus-within:ring-2 focus-within:ring-purple-300/10">
+          <div className="flex items-center gap-3 rounded-xl border border-gray-500 bg-white/[0.04] px-3 transition">
             <FaUser className="text-slate-400" />
             <input
               id="signup-full-name"
@@ -226,7 +226,7 @@ const SignupForm = ({
 
         <div>
           <label className="mb-2 block text-sm font-medium text-slate-300">Email</label>
-          <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3 transition focus-within:border-purple-300/60 focus-within:ring-2 focus-within:ring-purple-300/10">
+          <div className="flex items-center gap-3 rounded-xl border border-gray-500 bg-white/[0.04] px-3 transition focus-within:border-purple-300/60 focus-within:ring-2 focus-within:ring-purple-300/10">
             <FaEnvelope className="text-slate-400" />
             <input
               type="email"
@@ -240,7 +240,7 @@ const SignupForm = ({
 
         <div>
           <label className="mb-2 block text-sm font-medium text-slate-300">Password</label>
-          <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3 transition focus-within:border-purple-300/60 focus-within:ring-2 focus-within:ring-purple-300/10">
+          <div className="flex items-center gap-3 rounded-xl border border-gray-500 bg-white/[0.04] px-3 transition focus-within:border-purple-300/60 focus-within:ring-2 focus-within:ring-purple-300/10">
             <FaLock className="text-slate-400" />
             <input
               type={showPassword ? "text" : "password"}
@@ -257,7 +257,7 @@ const SignupForm = ({
 
         <div>
           <label className="mb-2 block text-sm font-medium text-slate-300">Confirm password</label>
-          <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3 transition focus-within:border-purple-300/60 focus-within:ring-2 focus-within:ring-purple-300/10">
+          <div className="flex items-center gap-3 rounded-xl border border-gray-500 bg-white/[0.04] px-3 transition focus-within:border-purple-300/60 focus-within:ring-2 focus-within:ring-purple-300/10">
             <FaLock className="text-slate-400" />
             <input
               type={showConfirmPassword ? "text" : "password"}
@@ -288,7 +288,7 @@ const SignupForm = ({
           type="button"
           onClick={handleSignup}
           disabled={loading || !acceptTerms}
-          className={`w-full rounded-xl bg-[#7954b8] px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-black/20 transition duration-200 ${
+          className={`auth-submit-button w-full rounded-xl bg-[#7954b8] px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-black/20 transition duration-200 ${
             loading || !acceptTerms
               ? "cursor-not-allowed opacity-60"
               : "hover:scale-[1.01] hover:bg-[#8964c8]"

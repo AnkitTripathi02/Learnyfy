@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 from config import FRONTEND_ORIGINS
 
 from database import Base, engine
@@ -98,6 +99,20 @@ async def app_exception_handler(
 
 # Create Database Tables
 Base.metadata.create_all(bind=engine)
+with engine.begin() as connection:
+    connection.execute(
+        text(
+            "ALTER TABLE refund_requests "
+            "ADD COLUMN IF NOT EXISTS access_was_active "
+            "BOOLEAN NOT NULL DEFAULT FALSE"
+        )
+    )
+    connection.execute(
+        text(
+            "ALTER TABLE mst_users "
+            "ALTER COLUMN profile_image TYPE TEXT"
+        )
+    )
 
 
 @app.get("/")

@@ -11,11 +11,15 @@ import {
   FaUserCircle,
   FaTachometerAlt,
   FaSignOutAlt,
+  FaMoon,
+  FaSun,
 } from "react-icons/fa";
 
 import { useTranslation } from "react-i18next";
 
 import { getMyProfile } from "../../api/profileApi";
+import { useTheme } from "../../context/ThemeContext";
+import { getUserSelectedProfileImage } from "../../types/profile";
 import logo from "../../images/logo.png";
 
 const Profile = lazy(() => import("../../pages/Profile"));
@@ -34,6 +38,7 @@ const Navbar = () => {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
+  const { darkMode, setDarkMode } = useTheme();
 
   // =========================================================
   // STATE
@@ -198,6 +203,7 @@ const Navbar = () => {
     user?.name ||
     user?.username ||
     "User";
+  const profileImage = getUserSelectedProfileImage(user?.profile_image);
 
   // =========================================================
   // INITIALS
@@ -381,18 +387,18 @@ const Navbar = () => {
             gap-2
             text-2xl
             font-bold
-            text-indigo-500
+            text-white
             transition
-            hover:text-indigo-400
+            hover:text-indigo-200
           "
           >
             <img
               src={logo}
               alt=""
               aria-hidden="true"
-              width={36}
-              height={36}
-              className="h-9 w-9 object-contain"
+              width={40}
+              height={40}
+              className="h-14 w-14 object-contain"
             />
 
             <span>LearnyFy</span>
@@ -417,7 +423,7 @@ const Navbar = () => {
               font-medium
               text-gray-200
               transition
-              hover:text-indigo-400
+              hover:text-white
             "
             >
               {t("home.home")}
@@ -432,7 +438,7 @@ const Navbar = () => {
               font-medium
               text-gray-200
               transition
-              hover:text-indigo-400
+              hover:text-white
             "
             >
               {t("home.categories")}
@@ -444,7 +450,7 @@ const Navbar = () => {
               font-medium
               text-gray-200
               transition
-              hover:text-indigo-400
+              hover:text-white
             "
             >
               {t("home.courses")}
@@ -459,7 +465,7 @@ const Navbar = () => {
               font-medium
               text-gray-200
               transition
-              hover:text-indigo-400
+              hover:text-white
             "
             >
               {t("home.about")}
@@ -472,7 +478,7 @@ const Navbar = () => {
               font-medium
               text-gray-200
               transition
-              hover:text-indigo-400
+              hover:text-white
             "
             >
               {t("home.contact")}
@@ -508,18 +514,55 @@ const Navbar = () => {
 
               <div className="flex items-center gap-3">
 
+                <button
+                  type="button"
+                  title={
+                    darkMode
+                      ? "Switch to light mode"
+                      : "Switch to dark mode"
+                  }
+                  aria-label={
+                    darkMode
+                      ? "Switch to light mode"
+                      : "Switch to dark mode"
+                  }
+                  aria-pressed={darkMode}
+                  onClick={() => setDarkMode(!darkMode)}
+                  className="
+                  flex
+                  h-10
+                  w-10
+                  items-center
+                  justify-center
+                  rounded-xl
+                  border
+                  border-indigo-600
+                  text-indigo-400
+                  transition
+                  hover:text-white
+                "
+                >
+                  {darkMode ? (
+                    <FaSun aria-hidden="true" />
+                  ) : (
+                    <FaMoon aria-hidden="true" />
+                  )}
+                </button>
+
                 <Link
+                  title="Login"
                   to="/login"
                   className="
                   rounded-xl
                   border
                   border-indigo-600
+                  bg-indigo-600
+                  hover:bg-indigo-500
                   px-5
                   py-2
                   font-semibold
-                  text-indigo-400
+                  text-white
                   transition
-                  hover:bg-indigo-600
                   hover:text-white
                 "
                 >
@@ -527,6 +570,7 @@ const Navbar = () => {
                 </Link>
 
                 <Link
+                title="Sign Up"
                   to="/signup"
                   className="
                   hidden
@@ -585,9 +629,9 @@ const Navbar = () => {
 
                   {/* AVATAR */}
 
-                  {user.profile_image ? (
+                  {profileImage ? (
                     <img
-                      src={user.profile_image}
+                      src={profileImage}
                       alt={displayName}
                       className="
                       h-10
@@ -605,9 +649,7 @@ const Navbar = () => {
                       items-center
                       justify-center
                       rounded-full
-                      bg-gradient-to-br
-                      from-indigo-500
-                      to-purple-600
+                      bg-blue-600
                       text-sm
                       font-bold
                       text-white
@@ -699,11 +741,9 @@ const Navbar = () => {
                     >
                       <div className="flex items-center gap-3">
 
-                        {user.profile_image ? (
+                        {profileImage ? (
                           <img
-                            src={
-                              user.profile_image
-                            }
+                            src={profileImage}
                             alt={
                               displayName
                             }
@@ -723,9 +763,7 @@ const Navbar = () => {
                             items-center
                             justify-center
                             rounded-full
-                            bg-gradient-to-br
-                            from-indigo-500
-                            to-purple-600
+                            bg-blue-600
                             font-bold
                             text-white
                           "

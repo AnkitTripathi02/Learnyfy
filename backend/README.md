@@ -30,6 +30,10 @@ Replace the example email with the intended account's email. To revoke admin acc
 
 The frontend checkout uses the key ID returned by the backend. If the keys are missing, the order endpoint returns a configuration error. If Razorpay rejects the pair, verify the key ID and secret match and that the account is using the intended mode.
 
+## Existing database schema
+
+The backend creates missing tables at startup. It also adds the `refund_requests.access_was_active` column to existing databases when needed; existing refund rows default to `false`. The `mst_users.profile_image` column is widened to `TEXT` so profile avatars can store uploaded image data.
+
 ## SMTP and password reset
 
 Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, and `FRONTEND_RESET_URL` in `backend/.env` for email verification and password-reset messages.

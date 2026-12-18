@@ -138,15 +138,15 @@ const AdminPayments = () => {
   };
 
   return (
-    <div className="h-[833px] bg-[#1c1431] p-6 text-white">
+    <div className="admin-payments h-[833px] bg-[#0b172a] p-6 text-white">
 
       {/* ================= HEADER ================= */}
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-white/90">
+        <h1 className="admin-payments-title text-3xl font-bold text-white/90">
           Payment Management
         </h1>
 
-        <p className="mt-1 text-sm text-white/45">
+        <p className="admin-payments-subtitle mt-1 text-sm text-white/45">
           Manage and monitor all course payments
         </p>
       </div>
@@ -155,7 +155,7 @@ const AdminPayments = () => {
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
 
         {/* Total Revenue */}
-        <div className="rounded-xl border border-white/10 bg-[#1c1930] p-5 shadow-lg shadow-black/10">
+        <div className="rounded-xl border border-white/10 bg-[#141f33] p-5 shadow-lg shadow-black/10">
           <div className="flex items-center justify-between">
 
             <div>
@@ -176,7 +176,7 @@ const AdminPayments = () => {
         </div>
 
         {/* Total Payments */}
-        <div className="rounded-xl border border-white/10 bg-[#1c1930] p-5 shadow-lg shadow-black/10">
+        <div className="rounded-xl border border-white/10 bg-[#141f33] p-5 shadow-lg shadow-black/10">
           <div className="flex items-center justify-between">
 
             <div>
@@ -189,7 +189,7 @@ const AdminPayments = () => {
               </h2>
             </div>
 
-            <div className="rounded-xl bg-purple-500/10 p-3 text-purple-400">
+            <div className="rounded-xl bg-blue-500/10 p-3 text-blue-400">
               <FaCreditCard size={24} />
             </div>
 
@@ -197,7 +197,7 @@ const AdminPayments = () => {
         </div>
 
         {/* Successful */}
-        <div className="rounded-xl border border-white/10 bg-[#1c1930] p-5 shadow-lg shadow-black/10">
+        <div className="rounded-xl border border-white/10 bg-[#141f33] p-5 shadow-lg shadow-black/10">
           <div className="flex items-center justify-between">
 
             <div>
@@ -218,7 +218,7 @@ const AdminPayments = () => {
         </div>
 
         {/* Pending */}
-        <div className="rounded-xl border border-white/10 bg-[#1c1930] p-5 shadow-lg shadow-black/10">
+        <div className="rounded-xl border border-white/10 bg-[#141f33] p-5 shadow-lg shadow-black/10">
           <div className="flex items-center justify-between">
 
             <div>
@@ -241,7 +241,7 @@ const AdminPayments = () => {
       </div>
 
       {/* ================= SEARCH + FILTER ================= */}
-      <div className="mt-7 rounded-xl border border-white/10 bg-[#1c1930] p-4 shadow-lg shadow-black/10">
+      <div className="admin-payments-search-panel mt-7 rounded-xl border border-white/10 bg-[#141f33] p-4 shadow-lg shadow-black/10">
 
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
 
@@ -259,11 +259,12 @@ const AdminPayments = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="
+                admin-payments-search
                 w-full
                 rounded-lg
                 border
                 border-white/10
-                bg-[#222133]
+                bg-[#1a2b42]
                 py-3
                 pl-11
                 pr-4
@@ -272,9 +273,9 @@ const AdminPayments = () => {
                 placeholder:text-white/30
                 outline-none
                 transition
-                focus:border-purple-500/50
+                focus:border-blue-500/50
                 focus:ring-2
-                focus:ring-purple-500/10
+                focus:ring-blue-500/10
               "
             />
 
@@ -285,54 +286,55 @@ const AdminPayments = () => {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="
+              admin-payments-filter
               rounded-lg
               border
               border-white/10
-              bg-[#222133]
+              bg-[#1a2b42]
               px-4
               py-3
               text-sm
               text-white/75
               outline-none
               transition
-              focus:border-purple-500/50
+              focus:border-blue-500/50
               focus:ring-2
-              focus:ring-purple-500/10
+              focus:ring-blue-500/10
             "
           >
             <option
               value="all"
-              className="bg-[#222133] text-white"
+              className="bg-[#1a2b42] text-white"
             >
               All Status
             </option>
 
             <option
               value="paid"
-              className="bg-[#222133] text-white"
+              className="bg-[#1a2b42] text-white"
             >
               Paid
             </option>
 
             <option
               value="created"
-              className="bg-[#222133] text-white"
+              className="bg-[#1a2b42] text-white"
             >
               Pending
             </option>
 
             <option
               value="failed"
-              className="bg-[#222133] text-white"
+              className="bg-[#1a2b42] text-white"
             >
               Failed
             </option>
 
-            <option value="refund_pending" className="bg-[#222133] text-white">
+            <option value="refund_pending" className="bg-[#1a2b42] text-white">
               Refund Processing
             </option>
 
-            <option value="refunded" className="bg-[#222133] text-white">
+            <option value="refunded" className="bg-[#1a2b42] text-white">
               Refunded
             </option>
           </select>
@@ -341,14 +343,14 @@ const AdminPayments = () => {
       </div>
 
       {/* ================= PAYMENT TABLE ================= */}
-      <div className="mt-5 overflow-hidden rounded-xl border border-white/10 bg-[#1c1930] shadow-lg shadow-black/10">
+      <div className="admin-light-table-shell mt-5 overflow-hidden rounded-xl border border-white/10 bg-[#141f33] shadow-lg shadow-black/10">
 
-        <div className="max-h-[525px] overflow-y-auto">
+        <div className="max-h-[486px] overflow-y-auto">
 
-          <table className="min-w-full border-collapse">
+          <table className="admin-light-table min-w-full border-collapse">
 
             {/* TABLE HEADER */}
-            <thead className="sticky top-0 z-20 bg-[#3b2f58]">
+            <thead className="admin-payments-table-header sticky top-0 z-20 bg-[#1a2b44]">
 
               <tr className="border-b border-white/10">
 
@@ -537,7 +539,7 @@ const AdminPayments = () => {
               rounded-2xl
               border
               border-white/10
-              bg-[#1c1930]
+              bg-[#141f33]
               shadow-2xl
               shadow-black/50
             "
@@ -545,7 +547,7 @@ const AdminPayments = () => {
           >
 
             {/* MODAL HEADER */}
-            <div className="flex items-center justify-between border-b border-white/10 bg-[#211b37] px-6 py-5">
+            <div className="flex items-center justify-between border-b border-white/10 bg-[#162b46] px-6 py-5">
 
               <div>
                 <h2 className="text-xl font-bold text-white/90">
@@ -582,7 +584,7 @@ const AdminPayments = () => {
             <div className="max-h-[70vh] overflow-y-auto px-6 py-6">
 
               {/* USER */}
-              <div className="rounded-xl border border-white/10 bg-[#222133] p-4">
+              <div className="rounded-xl border border-white/10 bg-[#1a2b42] p-4">
 
                 <p className="mb-2 text-xs font-medium uppercase tracking-wide text-white/35">
                   User
@@ -599,7 +601,7 @@ const AdminPayments = () => {
               </div>
 
               {/* COURSE */}
-              <div className="mt-4 rounded-xl border border-white/10 bg-[#222133] p-4">
+              <div className="mt-4 rounded-xl border border-white/10 bg-[#1a2b42] p-4">
 
                 <p className="mb-2 text-xs font-medium uppercase tracking-wide text-white/35">
                   Course
@@ -614,7 +616,7 @@ const AdminPayments = () => {
               {/* AMOUNT + STATUS */}
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
 
-                <div className="rounded-xl border border-white/10 bg-[#222133] p-4">
+                <div className="rounded-xl border border-white/10 bg-[#1a2b42] p-4">
 
                   <p className="mb-2 text-xs font-medium uppercase tracking-wide text-white/35">
                     Amount
@@ -626,7 +628,7 @@ const AdminPayments = () => {
 
                 </div>
 
-                <div className="rounded-xl border border-white/10 bg-[#222133] p-4">
+                <div className="rounded-xl border border-white/10 bg-[#1a2b42] p-4">
 
                   <p className="mb-2 text-xs font-medium uppercase tracking-wide text-white/35">
                     Status
@@ -654,7 +656,7 @@ const AdminPayments = () => {
               </div>
 
               {/* ORDER ID */}
-              <div className="mt-4 rounded-xl border border-white/10 bg-[#222133] p-4">
+              <div className="mt-4 rounded-xl border border-white/10 bg-[#1a2b42] p-4">
 
                 <p className="mb-2 text-xs font-medium uppercase tracking-wide text-white/35">
                   Razorpay Order ID
@@ -667,7 +669,7 @@ const AdminPayments = () => {
               </div>
 
               {/* PAYMENT ID */}
-              <div className="mt-4 rounded-xl border border-white/10 bg-[#222133] p-4">
+              <div className="mt-4 rounded-xl border border-white/10 bg-[#1a2b42] p-4">
 
                 <p className="mb-2 text-xs font-medium uppercase tracking-wide text-white/35">
                   Razorpay Payment ID
@@ -681,7 +683,7 @@ const AdminPayments = () => {
               </div>
 
               {/* DATE */}
-              <div className="mt-4 rounded-xl border border-white/10 bg-[#222133] p-4">
+              <div className="mt-4 rounded-xl border border-white/10 bg-[#1a2b42] p-4">
 
                 <p className="mb-2 text-xs font-medium uppercase tracking-wide text-white/35">
                   Payment Date
@@ -696,20 +698,20 @@ const AdminPayments = () => {
             </div>
 
             {/* MODAL FOOTER */}
-            <div className="border-t border-white/10 bg-[#211b37] px-6 py-4">
+            <div className="border-t border-white/10 bg-[#162b46] px-6 py-4">
 
               <button
                 onClick={() => setSelectedPayment(null)}
                 className="
                   w-full
                   rounded-lg
-                  bg-purple-600
+                  bg-blue-600
                   py-2.5
                   text-sm
                   font-semibold
                   text-white
                   transition
-                  hover:bg-purple-500
+                  hover:bg-blue-500
                   active:scale-[0.99]
                 "
               >

@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import Boolean, Column, DateTime, String
+from sqlalchemy import Boolean, Column, DateTime, String, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.sql import func
 
@@ -35,7 +35,7 @@ class User(Base):
     )
 
     profile_image = Column(
-        String(255),
+        Text,
         nullable=True
     )
 

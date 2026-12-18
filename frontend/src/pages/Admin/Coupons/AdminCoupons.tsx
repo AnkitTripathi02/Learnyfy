@@ -17,7 +17,7 @@ interface CourseOption {
 }
 
 const fieldClassName =
-  "mt-2 w-full rounded-xl border border-white/10 bg-[#211d35] px-4 py-3 text-sm text-white outline-none transition focus:border-purple-400";
+  "mt-2 w-full rounded-xl border border-white/10 bg-[#1a2b42] px-4 py-3 text-sm text-white outline-none transition focus:border-blue-400";
 
 const AdminCoupons = () => {
   const [coupons, setCoupons] = useState<CouponRecord[]>([]);
@@ -76,9 +76,9 @@ const AdminCoupons = () => {
         icon: "success",
         title: "Coupon created",
         text: `${coupon.code} is assigned to ${coupon.user_email}. Share the code with the student.`,
-        background: "#161122",
+        background: "#141f33",
         color: "#ffffff",
-        confirmButtonColor: "#7c3aed",
+        confirmButtonColor: "#2563eb",
       });
     } catch (error: unknown) {
       const message = axios.isAxiosError<{ detail?: string; message?: string }>(error)
@@ -90,9 +90,9 @@ const AdminCoupons = () => {
         icon: "error",
         title: "Coupon not created",
         text: message,
-        background: "#161122",
+        background: "#141f33",
         color: "#ffffff",
-        confirmButtonColor: "#7c3aed",
+        confirmButtonColor: "#2563eb",
       });
     } finally {
       setSubmitting(false);
@@ -116,17 +116,17 @@ const AdminCoupons = () => {
         icon: "error",
         title: "Coupon not updated",
         text: "Could not update the coupon policy. Please try again.",
-        background: "#161122",
+        background: "#141f33",
         color: "#ffffff",
       });
     }
   };
 
   return (
-    <div className="space-y-8 text-white">
+    <div className="space-y-4 text-white">
       <header>
         <div className="flex items-center gap-3">
-          <span className="rounded-xl bg-purple-500/15 p-3 text-xl text-purple-300">
+          <span className="rounded-xl bg-blue-500/15 p-3 text-xl text-blue-300">
             <FaTicketAlt />
           </span>
           <div>
@@ -138,7 +138,7 @@ const AdminCoupons = () => {
         </div>
       </header>
 
-      <section className="rounded-2xl border border-white/10 bg-[#161122] p-6 shadow-xl">
+      <section className="rounded-2xl border border-white/10 bg-[#141f33] p-6 shadow-xl">
         <h2 className="text-lg font-semibold">Issue a coupon</h2>
         <p className="mt-1 text-sm text-slate-400">
           Each code is assigned to one student and can be redeemed once on a paid course.
@@ -221,7 +221,7 @@ const AdminCoupons = () => {
               type="checkbox"
               checked={allowCombination}
               onChange={(event) => setAllowCombination(event.target.checked)}
-              className="accent-purple-500"
+              className="accent-blue-500"
             />
             Allow this coupon to combine with other coupons
           </label>
@@ -230,7 +230,7 @@ const AdminCoupons = () => {
             <button
               type="submit"
               disabled={submitting || courses.length === 0}
-              className="rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? "Creating..." : "Create coupon"}
             </button>
@@ -238,7 +238,7 @@ const AdminCoupons = () => {
         </form>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#161122] shadow-xl">
+      <section className="admin-light-table-shell overflow-hidden rounded-2xl border border-white/10 bg-[#141f33] shadow-xl">
         <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
           <div>
             <h2 className="text-lg font-semibold">Issued coupons</h2>
@@ -260,8 +260,8 @@ const AdminCoupons = () => {
           <p className="p-6 text-sm text-slate-400">No coupons have been issued yet.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1000px] text-left text-sm">
-              <thead className="bg-white/[0.03] text-xs uppercase tracking-wide text-slate-400">
+            <table className="admin-light-table w-full min-w-[1000px] text-left text-sm">
+              <thead className="bg-[#1a2b42] text-xs uppercase tracking-wide text-slate-400">
                 <tr>
                   <th className="px-6 py-4">Code</th>
                   <th className="px-6 py-4">Assigned student</th>
@@ -275,7 +275,7 @@ const AdminCoupons = () => {
               <tbody className="divide-y divide-white/5">
                 {coupons.map((coupon) => (
                   <tr key={coupon.id} className="text-slate-300">
-                    <td className="px-6 py-4 font-mono font-semibold text-purple-300">{coupon.code}</td>
+                    <td className="px-6 py-4 font-mono font-semibold text-blue-300">{coupon.code}</td>
                     <td className="px-6 py-4">{coupon.user_email}</td>
                     <td className="px-6 py-4">{coupon.source_course}</td>
                     <td className="px-6 py-4">{coupon.discount_percent}%</td>
@@ -293,7 +293,7 @@ const AdminCoupons = () => {
                         onChange={(event) => void handleCouponPolicy(coupon, {
                           allow_combination: event.target.checked,
                         })}
-                        className="accent-purple-500"
+                        className="accent-blue-500"
                       />
                     </td>
                     <td className="px-6 py-4">
