@@ -285,7 +285,7 @@ const LoginForm = ({ onSignup }: LoginFormProps) => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="w-full bg-transparent py-3 text-sm text-white placeholder:text-slate-500"
+              className="w-full bg-transparent py-3 text-sm text-white outline-none placeholder:text-slate-500"
             />
             <button type="button" onClick={() => setShowPassword((prev) => !prev)} className="text-slate-400 hover:text-white">
               {showPassword ? <FaEyeSlash /> : <FaEye />}
