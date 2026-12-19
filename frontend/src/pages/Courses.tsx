@@ -1,24 +1,12 @@
 import Loader from "../components/common/Loader";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { FaArrowLeft, FaClock, FaUserGraduate } from "react-icons/fa";
+import { FaClock, FaUserGraduate } from "react-icons/fa";
 import { getCourses } from "../api/courseApi";
-import { useTranslation } from "react-i18next";
+import Navbar from "../components/home/Navbar";
+import Footer from "../components/home/Footer";
 
 const Courses = () => {
-    const { t } = useTranslation();
-    const token = localStorage.getItem("token");
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
-    const backPath = !token
-        ? "/"
-        : user.role === "admin"
-            ? "/admin/dashboard"
-            : "/dashboard";
-    const backLabel = !token
-        ? t("home.home")
-        : t("navigation.dashboard");
-
-
     const loadCourses = async () => {
 
         try {
@@ -123,19 +111,11 @@ const Courses = () => {
         );
     }
     return (
-        <div className="min-h-screen bg-gradient-to-b from-indigo-50 via-white to-gray-100">
-
-            <div className="mx-auto max-w-7xl px-6 py-10">
-
-                <Link
-                    to={backPath}
-                    className="mb-6 inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-white/80 px-4 py-2.5 text-sm font-semibold text-indigo-700 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-white hover:shadow-md"
-                >
-                    <FaArrowLeft aria-hidden="true" />
-                    {backLabel}
-                </Link>
-
-                <h1 className="text-5xl font-extrabold tracking-tight text-gray-900">
+        <>
+            <Navbar />
+            <main className="min-h-screen bg-gradient-to-b from-indigo-50 via-white to-gray-100 pt-20">
+                <div className="mx-auto max-w-7xl px-6 py-10">
+                <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-5xl">
                     Explore Our Courses
                 </h1>
 
@@ -264,7 +244,7 @@ const Courses = () => {
 
                                         <FaUserGraduate className="text-indigo-500" />
 
-                                        <span className="text-sm font-medium">
+                                        <span className="text-sm font-medium text-gray-700">
                                             {course.instructor}
                                         </span>
 
@@ -274,7 +254,7 @@ const Courses = () => {
 
                                         <FaClock className="text-indigo-500" />
 
-                                        <span className="text-sm font-medium">
+                                        <span className="text-sm font-medium text-gray-700">
                                             {course.duration}
                                         </span>
 
@@ -350,9 +330,10 @@ const Courses = () => {
                     </div>
                 )}
 
-            </div>
-
-        </div>
+                </div>
+            </main>
+            <Footer />
+        </>
     );
 };
 

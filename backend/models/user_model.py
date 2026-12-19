@@ -64,3 +64,8 @@ class User(Base):
         server_default=func.now(),
         onupdate=func.now()
     )
+
+    last_login_at = Column(
+        DateTime(timezone=True),
+        nullable=True,
+    )

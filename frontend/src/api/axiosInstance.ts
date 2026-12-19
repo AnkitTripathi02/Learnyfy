@@ -1,4 +1,16 @@
 import axios from "axios";
+import {
+  clearAuthSession,
+  getAccessToken,
+  hasRememberedSession,
+  saveRefreshedAccessToken,
+} from "../utils/authStorage";
+
+declare module "axios" {
+  interface InternalAxiosRequestConfig {
+    _retry?: boolean;
+  }
+}
 
 const apiBaseUrl =
   import.meta.env.VITE_API_BASE_URL ||
@@ -6,10 +18,13 @@ const apiBaseUrl =
 
 const axiosInstance = axios.create({
   baseURL: apiBaseUrl,
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
   },
 });
+
+let refreshRequest: Promise<string> | null = null;
 
 // =========================================================
 // REQUEST INTERCEPTOR
@@ -17,10 +32,7 @@ const axiosInstance = axios.create({
 
 axiosInstance.interceptors.request.use(
   (config) => {
-    // Prefer access_token, fallback to token
-    const token =
-      localStorage.getItem("access_token") ||
-      localStorage.getItem("token");
+    const token = getAccessToken();
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -41,16 +53,42 @@ axiosInstance.interceptors.response.use(
   (response) => {
     return response;
   },
-  (error) => {
+  async (error) => {
     // Authentication failed
-    if (error.response?.status === 401) {
-      console.warn(
-        "Authentication expired or invalid."
-      );
+    const originalRequest = error.config;
+    const isAuthEndpoint = originalRequest?.url?.startsWith("/auth/");
+    if (error.response?.status === 401 && originalRequest && !isAuthEndpoint) {
+      if (hasRememberedSession() && !originalRequest._retry) {
+        originalRequest._retry = true;
+        try {
+          if (!refreshRequest) {
+            refreshRequest = axios
+              .post(`${apiBaseUrl}/auth/refresh`, null, { withCredentials: true })
+              .then((response) => {
+                const payload = response.data?.data ?? response.data;
+                const token = payload?.access_token;
+                if (!token) {
+                  throw new Error("Session refresh did not return an access token.");
+                }
+                saveRefreshedAccessToken(token);
+                return token as string;
+              })
+              .finally(() => {
+                refreshRequest = null;
+              });
+          }
 
-      localStorage.removeItem("token");
-      localStorage.removeItem("access_token");
-      localStorage.removeItem("user");
+          const token = await refreshRequest;
+          originalRequest.headers = originalRequest.headers || {};
+          originalRequest.headers.Authorization = `Bearer ${token}`;
+          return axiosInstance(originalRequest);
+        } catch (refreshError) {
+          clearAuthSession();
+          return Promise.reject(refreshError);
+        }
+      }
+
+      clearAuthSession();
     }
 
     return Promise.reject(error);

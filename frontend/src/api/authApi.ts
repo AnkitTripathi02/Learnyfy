@@ -1,4 +1,5 @@
 import axiosInstance from "./axiosInstance";
+import { clearAuthSession } from "../utils/authStorage";
 
 export const signup = async (data: {
   full_name: string;
@@ -12,14 +13,28 @@ export const signup = async (data: {
 export const login = async (data: {
   email: string;
   password: string;
+  remember_me: boolean;
 }) => {
   const response = await axiosInstance.post("/auth/login", data);
   return response.data;
 };
 
-export const loginWithGoogle = async (accessToken: string) => {
-  const response = await axiosInstance.post("/auth/google", { access_token: accessToken });
+export const loginWithGoogle = async (accessToken: string, rememberMe: boolean) => {
+  const response = await axiosInstance.post("/auth/google", {
+    access_token: accessToken,
+    remember_me: rememberMe,
+  });
   return response.data;
+};
+
+export const logout = async () => {
+  try {
+    await axiosInstance.post("/auth/logout");
+  } catch (error) {
+    console.warn("Could not revoke the saved login on the server.", error);
+  } finally {
+    clearAuthSession();
+  }
 };
 
 export const forgotPassword = async (email: string) => {

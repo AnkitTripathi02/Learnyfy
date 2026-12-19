@@ -6,6 +6,7 @@ import ProgressCard from "../components/dashboard/ProgressCard";
 import ActivityCard from "../components/dashboard/ActivityCard";
 import LearningEngagementSection from "../components/dashboard/LearningEngagementSection";
 import { getDashboardStats } from "../api/dashboardApi";
+import { clearAuthSession } from "../utils/authStorage";
 
 import {
     FaBookOpen,
@@ -37,8 +38,7 @@ const [stats, setStats] = useState({
         try {
             await getMyProfile();
         } catch (error) {
-            localStorage.removeItem("token");
-            localStorage.removeItem("user");
+            clearAuthSession();
 
             navigate("/login", { replace: true });
         }
@@ -90,7 +90,7 @@ const handleContinueLearning = () => {
                         </div>
 
                         <h1 className="student-dashboard-welcome-title text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                            Welcome back, {user.full_name || "Student"} 👋
+                            {user.is_new_user ? "Welcome" : "Welcome back"}, {user.full_name || "Student"} 👋
                         </h1>
 
                         <p className="student-dashboard-welcome-copy mt-3 max-w-xl text-sm leading-6 text-gray-400 sm:text-base">

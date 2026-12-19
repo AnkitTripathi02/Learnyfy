@@ -39,6 +39,7 @@ import {
     updateLesson,
     deleteLesson,
 } from "../api/lessonApi";
+import { getAccessToken } from "../utils/authStorage";
 
 const CourseDetails = () => {
     const { id } = useParams();
@@ -46,9 +47,7 @@ const CourseDetails = () => {
 
     const user = JSON.parse(localStorage.getItem("user") || "{}");
     const isAdmin = user.role === "admin";
-    const isAuthenticated = Boolean(
-        localStorage.getItem("token") || localStorage.getItem("access_token"),
-    );
+    const isAuthenticated = Boolean(getAccessToken());
 
     const [course, setCourse] = useState<any>(null);
     const [loading, setLoading] = useState(true);
@@ -266,7 +265,7 @@ const CourseDetails = () => {
 
     const handleAddReview = async () => {
         if (!id) return;
-        if (!localStorage.getItem("token") && !localStorage.getItem("access_token")) {
+        if (!getAccessToken()) {
             navigate("/login");
             return;
         }
@@ -363,7 +362,7 @@ const CourseDetails = () => {
 
     const toggleWishlist = async () => {
         if (!id) return;
-        if (!localStorage.getItem("token") && !localStorage.getItem("access_token")) {
+        if (!getAccessToken()) {
             navigate("/login");
             return;
         }
@@ -1083,12 +1082,24 @@ const CourseDetails = () => {
                 <div className="mt-8 rounded-2xl border border-[#2c2545] bg-[#161122] p-8">
                     <div className="flex items-center justify-between">
                         <h2 className="text-2xl font-bold">Reviews</h2>
-                        {isAuthenticated && (
+                        {isAuthenticated ? (
                             <button onClick={handleAddReview} className="rounded-lg bg-yellow-500 px-4 py-2 font-semibold text-black">Write review</button>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => navigate("/login")}
+                                className="rounded-lg bg-yellow-500 px-4 py-2 font-semibold text-black"
+                            >
+                                Log in to review
+                            </button>
                         )}
                     </div>
                     {reviews.reviews.length === 0 ? (
-                        <p className="mt-5 text-gray-400">No reviews yet. Be the first to review this course.</p>
+                        <p className="mt-5 text-gray-400">
+                            {isAuthenticated
+                                ? "No reviews yet. Be the first to review this course."
+                                : "No reviews yet. Log in to leave a review."}
+                        </p>
                     ) : (
                         <div className="mt-5 grid gap-4 md:grid-cols-2">
                             {reviews.reviews.slice(0, 4).map((review: any) => (

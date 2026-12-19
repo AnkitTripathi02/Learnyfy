@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getCourses, deleteCourse } from "../../../api/courseApi";
+import { getAnalytics } from "../../../api/analyticsApi";
 import CourseTable from "../../../components/course/CourseTable";
 import CourseModal from "../../../components/course/CourseModal";
 import CourseForm from "../../../components/course/CourseForm";
@@ -18,6 +19,8 @@ const CourseManagement = () => {
     const [openModal, setOpenModal] = useState(false);
     const [selectedCourse, setSelectedCourse] = useState<any>(null);
     const [courseSearch, setCourseSearch] = useState("");
+    const [totalRevenue, setTotalRevenue] = useState<number | null>(null);
+    const [revenueLoadError, setRevenueLoadError] = useState(false);
 
     const loadCourses = async () => {
         try {
@@ -28,8 +31,20 @@ const CourseManagement = () => {
         }
     };
 
+    const loadRevenue = async () => {
+        try {
+            const analytics = await getAnalytics();
+            setTotalRevenue(analytics.summary.total_revenue);
+            setRevenueLoadError(false);
+        } catch (error) {
+            console.error("Failed to load course revenue:", error);
+            setRevenueLoadError(true);
+        }
+    };
+
     useEffect(() => {
         loadCourses();
+        loadRevenue();
     }, []);
 
     const publishedCourses = courses.filter(
@@ -38,10 +53,6 @@ const CourseManagement = () => {
 
     const draftCourses = courses.length - publishedCourses;
 
-    const totalRevenue = courses.reduce(
-        (sum, course) => sum + Number(course.price || 0),
-        0
-    );
     // const { search } = useSearch();
 
     return (
@@ -168,9 +179,13 @@ const CourseManagement = () => {
                 <div className="rounded-2xl border border-blue-500/20 bg-[#141f33] p-6 shadow-lg">
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-sm text-gray-400">Revenue</p>
+                            <p className="text-sm text-gray-400">Total Revenue</p>
                             <h2 className="mt-2 text-3xl font-bold text-blue-400">
-                                ₹{totalRevenue}
+                                {revenueLoadError
+                                    ? "Unavailable"
+                                    : totalRevenue === null
+                                      ? "Loading..."
+                                      : `₹${totalRevenue.toLocaleString("en-IN")}`}
                             </h2>
                         </div>
 

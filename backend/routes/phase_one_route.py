@@ -118,6 +118,10 @@ def add_wishlist(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    course = db.query(Course).filter(Course.id == course_id).first()
+    if not course:
+        raise HTTPException(status_code=404, detail="Course not found")
+
     existing = db.query(Wishlist).filter(
         Wishlist.course_id == course_id,
         Wishlist.user_id == current_user.id,

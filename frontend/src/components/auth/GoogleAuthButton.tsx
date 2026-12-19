@@ -4,10 +4,15 @@ import { useNavigate } from "react-router-dom";
 import { FcGoogle } from "react-icons/fc";
 import Swal from "sweetalert2";
 import { loginWithGoogle } from "../../api/authApi";
+import { saveAuthSession } from "../../utils/authStorage";
 
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
-const GoogleAuthButton = () => {
+interface GoogleAuthButtonProps {
+  rememberMe?: boolean;
+}
+
+const GoogleAuthButton = ({ rememberMe = false }: GoogleAuthButtonProps) => {
   if (!googleClientId) {
     return (
       <button
@@ -30,28 +35,39 @@ const GoogleAuthButton = () => {
     );
   }
 
-  return <ConfiguredGoogleAuthButton />;
+  return <ConfiguredGoogleAuthButton rememberMe={rememberMe} />;
 };
 
-const ConfiguredGoogleAuthButton = () => {
+const ConfiguredGoogleAuthButton = ({ rememberMe = false }: GoogleAuthButtonProps) => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
 
   const handleSuccess = async (credential: string) => {
     try {
-      const response = await loginWithGoogle(credential);
+      const response = await loginWithGoogle(credential, rememberMe);
       const payload = response?.data ?? response;
       const result = payload?.data ?? payload;
       const token = result?.access_token;
-      const user = result?.user;
+      const rawUser = result?.user;
+      const user = rawUser && {
+        ...rawUser,
+        is_new_user: result?.is_new_user ?? false,
+      };
 
       if (!token || !user) {
         throw new Error("Invalid Google login response from server.");
       }
 
-      localStorage.setItem("token", token);
-      localStorage.setItem("access_token", token);
-      localStorage.setItem("user", JSON.stringify(user));
+      saveAuthSession(token, user, rememberMe);
+
+      await Swal.fire({
+        icon: "success",
+        title: user.is_new_user ? "Welcome to Learnyfy!" : "Welcome back!",
+        text: `${user.is_new_user ? "Welcome" : "Welcome back"}, ${user.full_name}!`,
+        background: "#161122",
+        color: "#ffffff",
+        confirmButtonColor: "#8b5cf6",
+      });
 
       navigate(user.role === "admin" ? "/admin/dashboard" : "/dashboard");
     } catch (error: any) {

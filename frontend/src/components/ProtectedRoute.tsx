@@ -1,4 +1,5 @@
 import { Navigate } from "react-router-dom";
+import { getAccessToken } from "../utils/authStorage";
 
 interface Props {
   children: React.ReactNode;
@@ -9,7 +10,7 @@ const ProtectedRoute = ({
   children,
   allowedRoles,
 }: Props) => {
-  const token = localStorage.getItem("token");
+  const token = getAccessToken();
 
   if (!token || token === "undefined") {
     return <Navigate to="/login" replace />;

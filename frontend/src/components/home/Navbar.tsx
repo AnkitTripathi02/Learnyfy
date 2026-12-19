@@ -18,6 +18,8 @@ import {
 import { useTranslation } from "react-i18next";
 
 import { getMyProfile } from "../../api/profileApi";
+import { logout } from "../../api/authApi";
+import { getAccessToken } from "../../utils/authStorage";
 import { useTheme } from "../../context/ThemeContext";
 import { getUserSelectedProfileImage } from "../../types/profile";
 import logo from "../../images/logo.png";
@@ -63,8 +65,7 @@ const Navbar = () => {
     let mounted = true;
 
     const loadUser = async () => {
-      const token =
-        localStorage.getItem("token");
+      const token = getAccessToken();
 
       const storedUser =
         localStorage.getItem("user");
@@ -284,9 +285,7 @@ const Navbar = () => {
     // CLEAR AUTH
     // -----------------------------------------
 
-    localStorage.removeItem("user");
-    localStorage.removeItem("token");
-    localStorage.removeItem("access_token");
+    await logout();
 
     // -----------------------------------------
     // UPDATE UI IMMEDIATELY

@@ -20,6 +20,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { Dispatch, SetStateAction } from "react";
 import Swal from "sweetalert2";
 import { useTranslation } from "react-i18next";
+import { logout } from "../../api/authApi";
 
 interface SidebarProps {
   collapsed: boolean;
@@ -72,8 +73,7 @@ const Sidebar = ({
     });
 
     if (result.isConfirmed) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
+      await logout();
 
       await Swal.fire({
         icon: "success",

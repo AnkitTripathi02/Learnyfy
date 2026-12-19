@@ -12,6 +12,7 @@ from services.email_service import send_branded_email, send_email_verified_confi
 from services.notification_service import notify_admins
 
 from models.user_model import User
+from models.auth_session_model import AuthSession
 from schemas.auth_schema import UserSignup
 from utils.hash import hash_password, verify_password
 from utils.jwt import create_access_token
@@ -21,6 +22,7 @@ from models.email_otp_model import EmailOtp
 from models.pending_signup_model import PendingSignup
 from config import (
     CONTACT_RECIPIENT,
+    FRONTEND_ORIGINS,
     FRONTEND_RESET_URL,
     SMTP_HOST,
     SMTP_PASSWORD,
@@ -28,6 +30,19 @@ from config import (
 )
 
 logger = logging.getLogger(__name__)
+REFRESH_SESSION_DAYS = 30
+
+
+def _create_refresh_session(db: Session, user_id, now: datetime) -> str:
+    refresh_token = token_urlsafe(48)
+    db.add(
+        AuthSession(
+            user_id=user_id,
+            refresh_token_hash=hashlib.sha256(refresh_token.encode()).hexdigest(),
+            expires_at=now + timedelta(days=REFRESH_SESSION_DAYS),
+        )
+    )
+    return refresh_token
 
 
 def _send_email_verified_confirmation(email: str, full_name: str) -> bool:
@@ -78,6 +93,7 @@ def login_user(
     db: Session,
     email: str,
     password: str,
+    remember_me: bool = False,
 ):
     # ==============================
     # CHECK USER EXISTS
@@ -135,6 +151,12 @@ def login_user(
             "role": user.role,
         }
     )
+    now = datetime.now(timezone.utc)
+    is_new_user = user.last_login_at is None
+    user.last_login_at = now
+    db.flush()
+    refresh_token = _create_refresh_session(db, user.id, now) if remember_me else None
+    db.commit()
 
     # ==============================
     # LOGIN RESPONSE
@@ -142,6 +164,8 @@ def login_user(
     return {
         "access_token": access_token,
         "token_type": "bearer",
+        "is_new_user": is_new_user,
+        "refresh_token": refresh_token,
         "user": {
             "id": str(user.id),
             "full_name": user.full_name,
@@ -154,7 +178,7 @@ def login_user(
     }
 
 
-def google_login_user(db: Session, access_token: str):
+def google_login_user(db: Session, access_token: str, remember_me: bool = False):
     if not GOOGLE_CLIENT_ID:
         raise AppException(
             message="Google sign-in is not configured on the server.",
@@ -247,12 +271,16 @@ def google_login_user(db: Session, access_token: str):
             f"{user.full_name} created a LearnyFy account with Google.",
             "success",
         )
-        db.commit()
-        db.refresh(user)
     elif not user.is_email_verified:
         user.is_email_verified = True
-        db.commit()
-        db.refresh(user)
+
+    now = datetime.now(timezone.utc)
+    is_new_user = user.last_login_at is None
+    user.last_login_at = now
+    db.flush()
+    refresh_token = _create_refresh_session(db, user.id, now) if remember_me else None
+    db.commit()
+    db.refresh(user)
 
     access_token = create_access_token(
         {
@@ -265,6 +293,8 @@ def google_login_user(db: Session, access_token: str):
     return {
         "access_token": access_token,
         "token_type": "bearer",
+        "is_new_user": is_new_user,
+        "refresh_token": refresh_token,
         "user": {
             "id": str(user.id),
             "full_name": user.full_name,
@@ -277,7 +307,67 @@ def google_login_user(db: Session, access_token: str):
     }
 
 
-def request_password_reset(db: Session, email: str) -> str | None:
+def refresh_login_session(db: Session, raw_refresh_token: str) -> dict:
+    token_hash = hashlib.sha256(raw_refresh_token.encode()).hexdigest()
+    session = (
+        db.query(AuthSession)
+        .filter(AuthSession.refresh_token_hash == token_hash)
+        .with_for_update()
+        .first()
+    )
+    now = datetime.now(timezone.utc)
+    if not session or session.expires_at <= now:
+        if session:
+            db.delete(session)
+            db.commit()
+        raise AppException(message="Your saved login has expired. Please sign in again.", status_code=401)
+
+    user = db.query(User).filter(User.id == session.user_id).first()
+    if not user or not user.is_active:
+        db.delete(session)
+        db.commit()
+        raise AppException(message="Your saved login is no longer valid. Please sign in again.", status_code=401)
+
+    db.delete(session)
+    next_refresh_token = _create_refresh_session(db, user.id, now)
+    db.commit()
+    access_token = create_access_token(
+        {
+            "sub": str(user.id),
+            "email": user.email,
+            "role": user.role,
+        }
+    )
+    return {"access_token": access_token, "refresh_token": next_refresh_token}
+
+
+def revoke_refresh_session(db: Session, raw_refresh_token: str | None) -> None:
+    if not raw_refresh_token:
+        return
+    token_hash = hashlib.sha256(raw_refresh_token.encode()).hexdigest()
+    db.query(AuthSession).filter(
+        AuthSession.refresh_token_hash == token_hash
+    ).delete(synchronize_session=False)
+    db.commit()
+
+
+def _build_password_reset_link(
+    raw_token: str,
+    frontend_origin: str | None = None,
+) -> str:
+    reset_url = FRONTEND_RESET_URL
+    if frontend_origin in FRONTEND_ORIGINS:
+        reset_url = f"{frontend_origin.rstrip('/')}/reset-password"
+
+    separator = "&" if "?" in reset_url else "?"
+    return f"{reset_url}{separator}token={raw_token}"
+
+
+def request_password_reset(
+    db: Session,
+    email: str,
+    frontend_origin: str | None = None,
+) -> str | None:
     user = db.query(User).filter(func.lower(User.email) == email.lower()).first()
     if not user:
         return None
@@ -294,7 +384,7 @@ def request_password_reset(db: Session, email: str) -> str | None:
     db.commit()
 
     if SMTP_HOST and SMTP_USER and SMTP_PASSWORD:
-        reset_link = f"{FRONTEND_RESET_URL}?token={raw_token}"
+        reset_link = _build_password_reset_link(raw_token, frontend_origin)
         send_branded_email(
             recipient=user.email,
             subject="LearnyFy | Reset your password",

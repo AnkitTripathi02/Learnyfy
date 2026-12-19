@@ -8,6 +8,7 @@ from database import Base, engine
 
 # Models
 from models.user_model import User
+from models.auth_session_model import AuthSession
 from models.course_model import Course
 from models.module_model import Module
 from models.lesson_model import Lesson
@@ -102,11 +103,39 @@ Base.metadata.create_all(bind=engine)
 with engine.begin() as connection:
     connection.execute(
         text(
+            "CREATE TABLE IF NOT EXISTS app_schema_migrations "
+            "(version VARCHAR(100) PRIMARY KEY)"
+        )
+    )
+    connection.execute(
+        text(
             "ALTER TABLE refund_requests "
             "ADD COLUMN IF NOT EXISTS access_was_active "
             "BOOLEAN NOT NULL DEFAULT FALSE"
         )
     )
+    connection.execute(
+        text(
+            "ALTER TABLE mst_users "
+            "ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ"
+        )
+    )
+    first_login_backfill = connection.execute(
+        text(
+            "INSERT INTO app_schema_migrations (version) "
+            "VALUES ('2026_12_first_login_tracking') "
+            "ON CONFLICT (version) DO NOTHING "
+            "RETURNING version"
+        )
+    ).scalar()
+    if first_login_backfill:
+        connection.execute(
+            text(
+                "UPDATE mst_users "
+                "SET last_login_at = created_at "
+                "WHERE last_login_at IS NULL"
+            )
+        )
     connection.execute(
         text(
             "ALTER TABLE mst_users "

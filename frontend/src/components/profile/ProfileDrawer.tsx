@@ -16,6 +16,7 @@ import Security from "./Security";
 import Settings from "./Settings";
 import Notification from "./Notification";
 import { useTranslation } from "react-i18next";
+import { logout as logoutSession } from "../../api/authApi";
 import {
   getUserSelectedProfileImage,
   type ProfileUser,
@@ -77,9 +78,8 @@ const ProfileDrawer = ({ open, onClose, onProfileUpdated }: Props) => {
           .slice(0, 2)
       : "") || "U";
 
-  const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+  const logout = async () => {
+    await logoutSession();
 
     onClose();
     navigate("/login");

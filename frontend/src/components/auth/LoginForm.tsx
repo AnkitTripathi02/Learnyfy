@@ -8,6 +8,7 @@ import {
 } from "react-icons/fa";
 import Swal from "sweetalert2";
 import { forgotPassword, login, sendSignupOtp, verifySignupOtp } from "../../api/authApi";
+import { saveAuthSession } from "../../utils/authStorage";
 import GoogleAuthButton from "./GoogleAuthButton";
 
 interface LoginFormProps {
@@ -19,7 +20,9 @@ const LoginForm = ({ onSignup }: LoginFormProps) => {
   const [email, setEmail] = useState(() => localStorage.getItem("rememberEmail") || "");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(Boolean(localStorage.getItem("rememberEmail")));
+  const [rememberMe, setRememberMe] = useState(
+    () => localStorage.getItem("rememberSession") === "true"
+  );
   const [loading, setLoading] = useState(false);
 
   const handleForgotPassword = async () => {
@@ -124,18 +127,20 @@ const LoginForm = ({ onSignup }: LoginFormProps) => {
         },
       });
 
-      const response = await login({ email, password });
+      const response = await login({ email, password, remember_me: rememberMe });
       const payload = response?.data ?? response;
       const token = payload?.access_token ?? payload?.data?.access_token;
-      const user = payload?.user ?? payload?.data?.user;
+      const rawUser = payload?.user ?? payload?.data?.user;
+      const user = rawUser && {
+        ...rawUser,
+        is_new_user: payload?.is_new_user ?? payload?.data?.is_new_user ?? false,
+      };
 
       if (!token || !user) {
         throw new Error("Invalid login response from server.");
       }
 
-      localStorage.setItem("token", token);
-      localStorage.setItem("access_token", token);
-      localStorage.setItem("user", JSON.stringify(user));
+      saveAuthSession(token, user, rememberMe);
 
       if (rememberMe) {
         localStorage.setItem("rememberEmail", email);
@@ -147,8 +152,8 @@ const LoginForm = ({ onSignup }: LoginFormProps) => {
 
       await Swal.fire({
         icon: "success",
-        title: "Login successful",
-        text: `Welcome back, ${user.full_name}!`,
+        title: user.is_new_user ? "Welcome to Learnyfy!" : "Welcome back!",
+        text: `${user.is_new_user ? "Welcome" : "Welcome back"}, ${user.full_name}!`,
         background: "#161122",
         color: "#ffffff",
         confirmButtonColor: "#8b5cf6",
@@ -326,7 +331,7 @@ const LoginForm = ({ onSignup }: LoginFormProps) => {
           <div className="h-px flex-1 bg-white/10" />
         </div>
 
-        <GoogleAuthButton />
+        <GoogleAuthButton rememberMe={rememberMe} />
 
         <p className="pt-1 text-center text-sm text-slate-400">
           Don’t have an account?

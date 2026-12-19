@@ -13,6 +13,7 @@ import {
     FaClock,
     FaHome,
     FaLayerGroup,
+    FaPause,
     FaPlay,
     FaPlayCircle,
     FaRedo,
@@ -63,17 +64,22 @@ const getYouTubePlaybackError = (errorCode: number) => {
         case 2:
             return "This video link is invalid. Update the lesson with a valid YouTube video URL.";
         case 5:
-            return "YouTube could not play this video in the current browser. Try another browser or open it directly on YouTube.";
+            return "YouTube could not play this video in the current browser. Try another browser.";
         case 100:
             return "This video is unavailable, private, or has been removed. Check its visibility and link.";
         case 101:
         case 150:
-            return "The video owner does not allow playback on other websites. Open it on YouTube or ask the owner to enable embedding.";
+            return "The video owner does not allow playback on this website. Ask the owner to enable embedding.";
         case 153:
-            return "YouTube could not verify the site's referrer. Check browser privacy settings or open the video directly on YouTube.";
+            return "YouTube could not verify the site's referrer. Check your browser privacy settings.";
         default:
             return "YouTube could not play this video. Check that it is available and embedding is enabled.";
     }
+};
+
+const formatPlayerTime = (time: number) => {
+    const totalSeconds = Math.floor(Math.max(time, 0));
+    return `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, "0")}`;
 };
 
 const LearnCourse = () => {
@@ -106,6 +112,8 @@ const LearnCourse = () => {
     const [isEnrolled, setIsEnrolled] = useState(false);
     const [isEnrollmentChecked, setIsEnrollmentChecked] = useState(false);
     const [previewPlaying, setPreviewPlaying] = useState(false);
+    const [videoCurrentTime, setVideoCurrentTime] = useState(0);
+    const [videoDuration, setVideoDuration] = useState(0);
     const [previewWatchedSeconds, setPreviewWatchedSeconds] = useState(() => {
         if (!previewStorageKey) return 0;
         const storedSeconds = Number(
@@ -134,7 +142,29 @@ useEffect(() => {
 
     useEffect(() => {
         setPreviewPlaying(false);
+        setVideoCurrentTime(0);
+        setVideoDuration(0);
     }, [selectedLesson?.id]);
+
+    useEffect(() => {
+        if (!previewPlaying) return;
+
+        const timer = window.setInterval(() => {
+            const player = youtubePlayerRef.current;
+            if (!player) return;
+
+            const currentTime = player.getCurrentTime?.();
+            const duration = player.getDuration?.();
+            if (Number.isFinite(currentTime)) {
+                setVideoCurrentTime(currentTime);
+            }
+            if (Number.isFinite(duration) && duration > 0) {
+                setVideoDuration(duration);
+            }
+        }, 500);
+
+        return () => window.clearInterval(timer);
+    }, [previewPlaying, selectedLesson?.id]);
 
     useEffect(() => {
         if (
@@ -198,17 +228,17 @@ useEffect(() => {
         void Swal.fire({
             icon: "info",
             title: "Your free preview has ended",
-            text: "Continue to view the course options and enroll or purchase to keep learning.",
+            text: "Log in to continue learning.",
             background: "#161122",
             color: "#ffffff",
             showCancelButton: true,
-            confirmButtonText: "Continue",
-            cancelButtonText: "Cancel",
+            confirmButtonText: "Log in",
+            cancelButtonText: "Maybe later",
             confirmButtonColor: "#6366f1",
             cancelButtonColor: "#374151",
         }).then((result) => {
             if (result.isConfirmed) {
-                navigate(`/courses/${id}`);
+                navigate("/login");
             }
         });
     }, [
@@ -601,12 +631,18 @@ const selectLesson = async (
 
     };
 
-    const handleVideoEnd = async () => {
-  console.log("VIDEO ENDED");
+    const handleVideoEnd = async (event: YouTubeEvent<number>) => {
         if (!selectedLesson) return;
 
         if (!isEnrolled) {
             setPreviewPlaying(false);
+            if (
+                event.target.getCurrentTime() >= 599 &&
+                previewStorageKey
+            ) {
+                sessionStorage.setItem(previewStorageKey, "600");
+                setPreviewWatchedSeconds(600);
+            }
             return;
         }
 
@@ -1245,14 +1281,14 @@ const selectLesson = async (
         <FaPlayCircle className="text-4xl text-indigo-500" />
         <p className="text-lg font-bold">Your 10-minute preview has ended</p>
         <p className="max-w-xl text-sm leading-6">
-            Continue to the course page to enroll or purchase this course.
+            Log in to continue learning.
         </p>
         <button
             type="button"
-            onClick={() => navigate(`/courses/${id}`)}
+            onClick={() => navigate("/login")}
             className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
         >
-            Continue to course
+            Log in to continue
         </button>
     </div>
 ) : selectedVideoId ? (
@@ -1262,14 +1298,6 @@ const selectLesson = async (
             <p className="max-w-xl text-sm leading-6">
                 {getYouTubePlaybackError(videoPlayerError)}
             </p>
-            <a
-                href={selectedLesson.video_url}
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
-            >
-                Open video on YouTube
-            </a>
         </div>
     ) : (
     <div className="relative aspect-video w-full overflow-hidden">
@@ -1280,15 +1308,26 @@ const selectLesson = async (
                 height: "720",
                 playerVars: {
                     autoplay: 0,
+                    controls: 0,
+                    disablekb: 1,
+                    fs: 0,
+                    ...(isEnrolled ? {} : { end: 600 }),
                 },
             }}
             className="absolute inset-0 h-full w-full"
-            iframeClassName="absolute inset-0 h-full w-full"
+            iframeClassName="pointer-events-none absolute inset-0 h-full w-full"
             onReady={(event: YouTubeEvent<number>) => {
                 youtubePlayerRef.current = event.target;
+                event.target.getIframe().tabIndex = -1;
+                setVideoCurrentTime(event.target.getCurrentTime());
+                setVideoDuration(event.target.getDuration());
             }}
             onStateChange={(event: YouTubeEvent<number>) => {
                 setPreviewPlaying(event.data === 1);
+                const duration = event.target.getDuration();
+                if (Number.isFinite(duration) && duration > 0) {
+                    setVideoDuration(duration);
+                }
             }}
             onEnd={handleVideoEnd}
             onError={(event: YouTubeEvent<number>) => {
@@ -1296,6 +1335,58 @@ const selectLesson = async (
                 setVideoPlayerError(event.data);
             }}
         />
+        {!previewPlaying && countdown === null && (
+            <button
+                type="button"
+                onClick={() => youtubePlayerRef.current?.playVideo?.()}
+                aria-label={isEnrolled ? "Play lesson" : "Play free preview"}
+                className="absolute inset-0 z-20 flex items-center justify-center gap-3 bg-black/20 text-lg font-bold text-white transition hover:bg-black/30"
+            >
+                <span className="inline-flex items-center gap-3 rounded-full bg-indigo-600/90 px-6 py-4 shadow-xl transition hover:bg-indigo-500">
+                    <FaPlay />
+                    {isEnrolled ? "Play lesson" : "Play free preview"}
+                </span>
+            </button>
+        )}
+        <div className="absolute inset-x-0 bottom-0 z-30 flex items-center gap-3 bg-gradient-to-t from-black/90 to-transparent px-4 pb-4 pt-12 text-white">
+            {previewPlaying && (
+                <button
+                    type="button"
+                    onClick={() => youtubePlayerRef.current?.pauseVideo?.()}
+                    aria-label="Pause lesson"
+                    className="shrink-0 rounded-lg bg-white/15 p-2.5 transition hover:bg-white/25"
+                >
+                    <FaPause />
+                </button>
+            )}
+            {isEnrolled ? (
+                <>
+                    <span className="min-w-10 text-xs tabular-nums">
+                        {formatPlayerTime(videoCurrentTime)}
+                    </span>
+                    <input
+                        type="range"
+                        min="0"
+                        max={Math.max(videoDuration, 1)}
+                        value={Math.min(videoCurrentTime, videoDuration || 0)}
+                        onChange={(event) => {
+                            const nextTime = Number(event.currentTarget.value);
+                            youtubePlayerRef.current?.seekTo?.(nextTime, true);
+                            setVideoCurrentTime(nextTime);
+                        }}
+                        aria-label="Seek through lesson"
+                        className="h-1 min-w-0 flex-1 cursor-pointer accent-indigo-400"
+                    />
+                    <span className="min-w-10 text-right text-xs tabular-nums">
+                        {formatPlayerTime(videoDuration)}
+                    </span>
+                </>
+            ) : (
+                <span className="text-xs font-medium text-white/80">
+                    {Math.max(0, 600 - previewWatchedSeconds)}s preview time left
+                </span>
+            )}
+        </div>
     </div>
     )
 ) : (

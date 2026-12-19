@@ -19,10 +19,12 @@ class UserSignup(BaseModel):
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
+    remember_me: bool = False
 
 
 class GoogleLoginRequest(BaseModel):
     access_token: str = Field(..., min_length=1)
+    remember_me: bool = False
 
 
 class ForgotPasswordRequest(BaseModel):
